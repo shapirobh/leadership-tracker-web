@@ -5,8 +5,8 @@
       "namespace": "android_app",
       "package_name": "com.bshapiro.leadershiptracker",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_PLAY_APP_SIGNING_KEY_SHA256",
-        "REPLACE_WITH_EAS_UPLOAD_KEY_SHA256"
+        "C1:10:2D:C3:30:BC:F4:87:FD:0C:6E:3A:93:1E:16:71:AD:8E:26:D0:3C:8B:39:2C:0E:98:03:12:7D:FC:CF:8A",
+        "C5:AD:AB:DC:66:AD:5A:F5:3D:63:C5:59:3D:A7:27:D2:C4:5A:01:79:86:31:0B:45:1E:45:16:EA:B4:BE:AD:4E"
       ]
     }
   }
