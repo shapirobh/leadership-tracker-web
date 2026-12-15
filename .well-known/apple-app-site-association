@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["REPLACE_WITH_APPLE_TEAM_ID.com.bshapiro.leadershiptracker"],
+        "components": [
+          { "/": "/open/*", "comment": "App links: opens the Leadership Tracker app" }
+        ]
+      }
+    ]
+  }
+}
