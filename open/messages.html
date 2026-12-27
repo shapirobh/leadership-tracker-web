@@ -20,11 +20,14 @@
     <p class="note">Needs Leadership Tracker 0.2.24 or later. If the button does nothing, install or update the app:
         <a href="https://play.google.com/store/apps/details?id=com.bshapiro.leadershiptracker">Google Play</a> or <a href="https://apps.apple.com/us/app/leadership-tracker/id6790476014">the App Store</a>.</p>
     <script>
-        // Carry the link's own details (after the "#") over to the app. They
-        // never leave this phone: browsers don't send the "#" part anywhere.
+        // Carry the link's own details over to the app: the "#" part, and a
+        // "?" part too, since an AI sometimes writes one and the app reads
+        // both. The "#" part never leaves this phone (browsers don't send it
+        // anywhere); a "?" part was already sent here when the page loaded,
+        // so passing it to the app exposes nothing new.
         (function () {
             var button = document.getElementById('open');
-            function update() { button.href = "com.bshapiro.leadershiptracker://open/messages" + window.location.hash; }
+            function update() { button.href = "com.bshapiro.leadershiptracker://open/messages" + window.location.search + window.location.hash; }
             update();
             window.addEventListener('hashchange', update);
         })();
