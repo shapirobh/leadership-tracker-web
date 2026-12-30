@@ -1,4 +1,4 @@
-﻿# Leadership Tracker â€” Web
+# Leadership Tracker â€” Web
 
 Static GitHub Pages assets for the **Leadership Tracker** mobile app.
 This repo contains no application source code.
@@ -9,6 +9,22 @@ This repo contains no application source code.
   selection to the app via a custom URL scheme.
 - **`privacy.html`** â€” Privacy policy for the app (linked from the Google Play
   and App Store listings).
+
+## AI pages (`ai/`, `links/`, `links.json`, `llms.txt`)
+
+- **`ai/index.html`** (`/ai`): the field guide (data dictionary) an AI assistant
+  reads to understand the unit's Drive files and to write the app's links. Each
+  data file's first key (`about`) points here. **Keep it in step with the app:**
+  a change to a stored field, or to a rule it describes, updates this page in
+  the same change.
+- **`ai/setup/index.html`** (`/ai/setup`): connecting Gemini, ChatGPT or Claude
+  to Google Drive, then sending the app's setup message.
+- **`links/index.html`**, **`links.json`**, **`llms.txt`**: the link reference
+  (readable, machine-readable, and the llms.txt pointer). **Generated**: edit
+  `scripts/link-reference/data.mjs` in the app repo and run
+  `node scripts/link-reference/gen.mjs ../leadership-tracker-web`; the app's
+  `scripts/link-reference/reference.test.js` checks it against the app's link
+  parser.
 
 ## Hosting
 Served via GitHub Pages at `https://leadershiptracker.app/` (custom domain; the old `shapirobh.github.io/leadership-tracker-web/` URLs 301-redirect).

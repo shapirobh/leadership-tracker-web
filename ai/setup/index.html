@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leadership Tracker: Connect Your AI Assistant</title>
+    <meta name="description" content="How to connect Gemini, ChatGPT or Claude to the Google Drive that holds your unit's Leadership Tracker files, and tell it about the app.">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 720px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.6;
+            color: #333;
+        }
+        h1 { font-size: 1.5rem; }
+        h2 { font-size: 1.2rem; margin-top: 1.5rem; }
+        h3 { font-size: 1.05rem; margin-top: 1.25rem; }
+        .updated { color: #666; font-size: 0.9rem; }
+        code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; background: #f3f3f3; padding: 0 0.2em; border-radius: 3px; }
+        .box { background: #f4f6fb; border-left: 4px solid #1a73e8; padding: 0.5rem 1rem; border-radius: 4px; margin: 1rem 0; }
+        .warn { background: #fdf6e7; border-left: 4px solid #e0a800; padding: 0.5rem 1rem; border-radius: 4px; margin: 1rem 0; }
+        .tag { display: inline-block; font-size: 0.8rem; font-weight: 600; padding: 0.05rem 0.5rem; border-radius: 999px; vertical-align: middle; margin-left: 0.4rem; }
+        .tested { background: #e6f4ea; color: #1e6b34; }
+        .untested { background: #fdecea; color: #a1261c; }
+        blockquote { margin: 0.75rem 0; padding: 0.5rem 1rem; background: #f6f6f6; border-left: 4px solid #bbb; border-radius: 4px; }
+        ul, ol { padding-left: 1.25rem; }
+        li { margin-bottom: 0.4rem; }
+    </style>
+</head>
+<body>
+    <h1>Connect your AI assistant to Leadership Tracker</h1>
+    <p class="updated">Last updated: December 29, 2026. Needs Leadership Tracker 0.2.24 or later, using Google Drive.</p>
+
+    <p>Your AI assistant (Gemini, ChatGPT or Claude) can read your unit's Leadership Tracker files in Google Drive. Then you can ask it things like "Who still needs to be scheduled?" or "What step is each calling waiting on?", and it can give you links that open the app with a change filled in, such as an appointment booked for the day a member asked for. <strong>Nothing changes until you tap Save in the app.</strong></p>
+    <p>There are two steps, and your AI won't use Leadership Tracker until you finish both:</p>
+    <ol>
+        <li><a href="#step1">Give your AI access to your Google Drive</a> (<a href="#gemini">Gemini</a>, <a href="#chatgpt">ChatGPT</a> or <a href="#claude">Claude</a>).</li>
+        <li><a href="#step2">Tell your AI about Leadership Tracker</a> with the setup message from the app.</li>
+    </ol>
+    <p>Then <a href="#check">check that it works</a>.</p>
+
+    <h2 id="before">Before you start: what the AI can see</h2>
+    <div class="warn">
+        <ul>
+            <li><strong>The AI can read your whole Google Drive, not just Leadership Tracker's files.</strong> Connecting it to Drive lets it read every file your Google account can open, including files other people share with you.</li>
+            <li><strong>The AI's provider can read what the AI reads,</strong> under that provider's own privacy policy: Google for Gemini, OpenAI for ChatGPT, Anthropic for Claude. Your unit's files hold members' names, the reasons for interviews, callings in progress, notes, and (if your unit imported them) members' phone numbers and email addresses.</li>
+            <li>Leadership Tracker itself sends nothing to anyone. The app has no server, and I (the developer) never see your data. Connecting an AI is your choice, and you can disconnect it at any time in the AI's settings.</li>
+        </ul>
+    </div>
+    <p>The AI uses your Google account's access, so it can only read files you can open. Read the <a href="https://leadershiptracker.app/privacy.html">privacy policy</a> for more.</p>
+
+    <h2 id="step1">Step 1: Give your AI access to your Google Drive</h2>
+    <p>Use the same Google account you use in Leadership Tracker, the one that can open your unit's Leadership Tracker folder.</p>
+
+    <h3 id="gemini">Gemini <span class="tag tested">Tested with Leadership Tracker on Android</span></h3>
+    <p><strong>Android</strong></p>
+    <ol>
+        <li>Open the Gemini app. Check that it's signed in with the Google account you use in Leadership Tracker: tap your profile picture (or initial) at the top to see or switch accounts.</li>
+        <li><strong>Turn on Gemini's chat history.</strong> Tap your profile picture, open the activity setting, and turn it on. Google has renamed this setting more than once: look for <em>Gemini Apps Activity</em>, <em>Keep Activity</em> or <em>History</em>. Gemini can't read Google Drive while it's off.</li>
+        <li><strong>Connect Google Workspace.</strong> From the same menu, open <em>Connected Apps</em> (some versions say <em>Apps</em>) and turn on <em>Google Workspace</em>. That one switch covers Google Drive, along with Gmail and Calendar.<br>
+            Can't find it? Ask Gemini a question about your Drive, such as "What files are in my Google Drive?". If Google Workspace isn't connected yet, Gemini offers to connect it; follow its steps.</li>
+        <li><strong>Use a normal chat.</strong> A temporary chat can't reach Google Drive.</li>
+    </ol>
+    <p><strong>iPhone and iPad</strong></p>
+    <ol>
+        <li>Install the Gemini app from the App Store and sign in with the same Google account. (Siri can't read Google Drive; use the Gemini app.)</li>
+        <li>Tap your profile picture and turn on the activity setting (<em>Gemini Apps Activity</em>, <em>Keep Activity</em> or <em>History</em>). Google says Connected Apps aren't available on iPhone while it's off.</li>
+        <li>Open <em>Connected Apps</em> and turn on <em>Google Workspace</em>.</li>
+        <li>Use a normal chat, not a temporary one.</li>
+    </ol>
+    <p>Gemini reads your Drive in Google's cloud, not on the phone, so it should work on iPhone just as on Android, but that hasn't been tested with Leadership Tracker yet. If tapping a link in Gemini opens a web page instead of the app, tap <strong>Open in Leadership Tracker</strong> on that page.</p>
+    <p>With a work or school Google account, the account's administrator decides whether Gemini can connect to Drive.</p>
+
+    <h3 id="chatgpt">ChatGPT <span class="tag untested">Not yet tested with Leadership Tracker</span></h3>
+    <p>These steps follow OpenAI's help pages as of December 2026.</p>
+    <ol>
+        <li>In ChatGPT, open <em>Settings</em>, then <em>Plugins</em>. (Older versions of the app say <em>Apps</em>.)</li>
+        <li>Select <em>Google Drive</em>, then <em>Connect</em> (or <em>Install plugin</em>, then <em>Connect</em>).</li>
+        <li>Sign in with the Google account you use in Leadership Tracker, and approve the access it asks for.</li>
+        <li>In a chat, if ChatGPT doesn't use Google Drive on its own, select <strong>+</strong> and choose Google Drive, or type <strong>@</strong> and pick it.</li>
+    </ol>
+    <ul>
+        <li>OpenAI says Google Drive's availability depends on your ChatGPT plan, your country and, for work accounts, your workspace's settings. If you don't see it in the phone app, try <a href="https://chatgpt.com">chatgpt.com</a> in a browser.</li>
+        <li>OpenAI's help doesn't say which file types ChatGPT can read from Drive. Leadership Tracker's files are JSON files; whether ChatGPT reads them hasn't been checked yet.</li>
+        <li>OpenAI notes that ChatGPT finding a file's name doesn't mean it read the file. Use the <a href="#check">check</a> below: real names from your unit mean it read them.</li>
+        <li>If ChatGPT's Memory is on, it can remember the setup message for later chats.</li>
+    </ul>
+
+    <h3 id="claude">Claude <span class="tag untested">Not yet tested with Leadership Tracker</span></h3>
+    <p>These steps follow Anthropic's help pages as of December 2026.</p>
+    <ol>
+        <li>On a computer or in a browser, go to <a href="https://claude.ai/customize/connectors">claude.ai/customize/connectors</a>, the Connectors directory. In the Claude desktop app, select <em>Customize</em> in the sidebar, then <em>Connectors</em> (or <em>Plugins</em>, if that's what the sidebar shows).</li>
+        <li>Find <em>Google Drive</em>, open it, and select <em>Connect</em> (or <em>Connect to Claude</em>, or <em>Add</em>).</li>
+        <li>Sign in with the Google account you use in Leadership Tracker, and approve the access it asks for.</li>
+        <li>In each chat (on the web, the desktop app, or the iPhone and Android apps), select <strong>+</strong> in the message box, find <em>Google Drive</em> under <em>Connectors</em> (or <em>Plugins</em>), and turn it on.</li>
+    </ol>
+    <ul>
+        <li>Anthropic says the connector is on every Claude plan, including Free. On Team and Enterprise plans, an Owner has to add it for the organization first.</li>
+        <li><strong>File types:</strong> Anthropic's list of files the connector can read (Google Docs, Sheets and Slides, PDFs, Office files, images) doesn't include JSON, the kind of file Leadership Tracker uses. Claude may not be able to read your unit's files; this hasn't been checked yet.</li>
+        <li>Claude's Drive connector can also create files, and move, share or trash files it created. Leadership Tracker's files must only be read. In the connector's <em>Tool permissions</em> (on its page under your connectors), keep the tools that make changes on <em>Needs approval</em>.</li>
+    </ul>
+
+    <h2 id="step2">Step 2: Tell your AI about Leadership Tracker</h2>
+    <ol>
+        <li>In Leadership Tracker, open <strong>Settings</strong>, then <strong>AI Assistant</strong>. (On your phone, <a href="https://leadershiptracker.app/open/ai-setup">this link</a> opens that screen in the app.)</li>
+        <li>Tap <strong>Copy setup message</strong>.</li>
+        <li>Open your AI, start a normal chat, paste the message and send it.</li>
+    </ol>
+    <p>The message looks like this, with your unit's folder link filled in. It contains no member names.</p>
+    <blockquote>I use the Leadership Tracker app for my ward's leadership work. Its data is in this Google Drive folder: <em>[your unit's folder link]</em> The field guide that explains the files and the app's links is at https://leadershiptracker.app/ai. When I ask about appointments, scheduling, meetings or callings, read those files using the guide, and give me links from the guide to make changes. Please remember this.</blockquote>
+    <p>The AI Assistant screen needs the app's Google Drive mode. If your unit uses Leadership Tracker on one phone only (device-only mode), its data isn't in Drive, so an AI can't read it.</p>
+    <p>If your AI doesn't remember the message in a later chat, paste it again at the start of that chat.</p>
+
+    <h2 id="check">Check it</h2>
+    <p>Ask your AI: <strong>"Who needs scheduling in Leadership Tracker?"</strong></p>
+    <ul>
+        <li><strong>It answers with names</strong> that match the app's Needs scheduling list: you're done.</li>
+        <li><strong>It says it can't find or open the files:</strong> check Step 1 (the right Google account; for Gemini, the activity setting on and a normal chat; for ChatGPT and Claude, Google Drive turned on in that chat), and that you sent the setup message with the folder link in it.</li>
+    </ul>
+    <p>The app is always right. An AI works out who needs scheduling and which step a calling is on by itself, and it can get something wrong. A mistake can only be wrong advice, never wrong data: every change goes through the app, which shows you the real state before you tap Save.</p>
+
+    <h2 id="using">Using it</h2>
+    <ul>
+        <li>Ask in your own words: "Who hasn't been asked to schedule yet?", "Daniel Jensen said Tuesday at 7 works", "Who's speaking Sunday?", "What step is each calling on?".</li>
+        <li>When the AI gives you a link, tap it. The app syncs, opens the right screen with the change filled in, and shows "Opened from a link. Check the details before saving." Check it, then tap Save (or Cancel).</li>
+        <li>To ask a member for a time, use the AI's "ask" link rather than texting from the AI, so every leader can see who was asked.</li>
+        <li>Links can't delete, archive or undo anything, or change Settings. Do those in the app.</li>
+    </ul>
+
+    <h2 id="disconnect">Turning it off</h2>
+    <ul>
+        <li><strong>Gemini:</strong> turn off <em>Google Workspace</em> under <em>Connected Apps</em>.</li>
+        <li><strong>ChatGPT:</strong> disconnect Google Drive in <em>Settings</em>, under <em>Plugins</em> (or <em>Apps</em>).</li>
+        <li><strong>Claude:</strong> open your connectors, select <em>Google Drive</em>, then <em>Disconnect</em>.</li>
+        <li>ChatGPT's or Claude's access can also be removed in your Google Account, from its list of third-party connections.</li>
+    </ul>
+
+    <p class="updated">For AI assistants: the <a href="https://leadershiptracker.app/ai">field guide</a> explains the files, and the <a href="https://leadershiptracker.app/links/">link reference</a> explains the links. Questions: <a href="mailto:hazard007@gmail.com">hazard007@gmail.com</a>.</p>
+</body>
+</html>

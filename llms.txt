@@ -1,0 +1,27 @@
+# Leadership Tracker
+
+> Leadership Tracker is a mobile app (Android and iOS) for ward and stake leaders of The Church of Jesus Christ of Latter-day Saints. It tracks callings, interviews and meeting agendas, and keeps its data as JSON files in the unit's own Google Drive folder, which an AI assistant with Drive access can read. The AI never edits those files: it gives the leader app links (https://leadershiptracker.app/open/...) that open the app with a change filled in, and nothing is saved until the leader confirms it in the app.
+
+Key rules for an AI assistant:
+
+- Read the data files with the field guide; never edit them. Make every change through an app link.
+- A link is https://leadershiptracker.app/open/<action>#<param>=<value>&... with URL-encoded values.
+- Every date and time in a link is building time: the unit's time zone (unitTimeZone in config.json), never UTC.
+- Use the record's id from the data files whenever you have it. A recurring interview link needs due=YYYY-MM; a calling's interview or release needs step=interview or step=release.
+- Links can't delete, archive, undo, change settings, sign in, or edit the member list; the leader does those in the app.
+- App links need Leadership Tracker 0.2.24 or later.
+
+## Guides
+
+- [Field guide to the data files](https://leadershiptracker.app/ai): what each file and field means, which records to skip, and how the app works out values such as who needs scheduling
+- [Connecting an AI to Google Drive](https://leadershiptracker.app/ai/setup): setup steps for Gemini, ChatGPT and Claude
+
+## Links
+
+- [App link reference](https://leadershiptracker.app/links/): every action and parameter, the matching rules, building time, and examples
+- [App link reference as JSON](https://leadershiptracker.app/links.json): the same content, machine-readable
+
+## Optional
+
+- [Leadership Tracker home page](https://leadershiptracker.app/): what the app is
+- [Privacy policy](https://leadershiptracker.app/privacy.html)

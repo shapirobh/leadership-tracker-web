@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leadership Tracker: App Link Reference</title>
+    <meta name="description" content="How an AI assistant builds Leadership Tracker app links: every action, every parameter, the matching rules and examples.">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 720px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.6;
+            color: #333;
+        }
+        h1 { font-size: 1.5rem; }
+        h2 { font-size: 1.2rem; margin-top: 1.5rem; }
+        h3 { font-size: 1.05rem; margin-top: 1.75rem; }
+        .updated { color: #666; font-size: 0.9rem; }
+        code { font-size: 0.9em; background: #f4f4f4; padding: 0 0.2em; border-radius: 3px; }
+        table { border-collapse: collapse; width: 100%; font-size: 0.9rem; margin: 0.5rem 0 1rem; }
+        th, td { border: 1px solid #ddd; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+        th { background: #f7f7f7; }
+        .path code, .example code { overflow-wrap: anywhere; word-break: break-all; }
+        .caption { font-weight: 600; margin-bottom: 0.25rem; }
+        .example { margin: 0.25rem 0 0.75rem; }
+    </style>
+</head>
+<body>
+    <h1>Leadership Tracker: App Link Reference</h1>
+    <p class="updated">For AI assistants. Last updated: December 29, 2026. Needs Leadership Tracker 0.2.24 or later.</p>
+
+    <p>Leadership Tracker is a mobile app for ward and stake leaders of The Church of Jesus Christ of Latter-day Saints. It tracks callings, interviews and meeting agendas, and keeps its data in the unit's own Google Drive folder. An AI assistant with access to that folder can read the data files (the <a href="https://leadershiptracker.app/ai">field guide</a> explains them) and help the leader by handing them <strong>app links</strong>.</p>
+    <p>An app link opens the app with a change filled in. <strong>Nothing is saved until the leader taps Save or Confirm in the app.</strong> Never edit the data files themselves; make every change through a link.</p>
+    <p>This page describes what the app accepts. The same content is at <a href="https://leadershiptracker.app/links.json">/links.json</a> for machine reading.</p>
+
+    <h2>Contents</h2>
+    <ul>
+        <li><a href="#how">How links work</a></li>
+        <li><a href="#format">Link format</a></li>
+        <li><a href="#building-time">Building time</a></li>
+        <li><a href="#cannot">What links can't do</a></li>
+        <li><a href="#finding">Finding an existing item</a></li>
+        <li><a href="#meetings">Meetings: picking one, and positions</a></li>
+        <li><a href="#values">Values</a></li>
+        <li><a href="#problems">When something is wrong</a></li>
+        <li><a href="#actions">Actions</a>
+            <ul>
+                <li><a href="#g-navigation">Navigation (opens a screen; nothing changes)</a>: <a href="#a-schedule"><code>schedule</code></a>, <a href="#a-callings"><code>callings</code></a>, <a href="#a-meetings"><code>meetings</code></a>, <a href="#a-messages"><code>messages</code></a>, <a href="#a-meeting"><code>meeting</code></a>, <a href="#a-item"><code>item</code></a>, <a href="#a-ai-setup"><code>ai-setup</code></a></li>
+                <li><a href="#g-schedule">Schedule: interviews, appointments and events</a>: <a href="#a-interview-new"><code>interview/new</code></a>, <a href="#a-book"><code>book</code></a>, <a href="#a-complete"><code>complete</code></a>, <a href="#a-ask"><code>ask</code></a>, <a href="#a-clear"><code>clear</code></a>, <a href="#a-edit"><code>edit</code></a>, <a href="#a-reminder"><code>reminder</code></a>, <a href="#a-interviews-add-list"><code>interviews/add-list</code></a>, <a href="#a-event-new"><code>event/new</code></a>, <a href="#a-interview-recurring-new"><code>interview/recurring/new</code></a></li>
+                <li><a href="#g-callings">Callings and other work items</a>: <a href="#a-calling-new"><code>calling/new</code></a>, <a href="#a-calling-step"><code>calling/step</code></a>, <a href="#a-calling-meeting"><code>calling/meeting</code></a></li>
+                <li><a href="#g-meetings">Meetings</a>: <a href="#a-meeting-new"><code>meeting/new</code></a>, <a href="#a-meeting-speaker"><code>meeting/speaker</code></a>, <a href="#a-meeting-speaker-edit"><code>meeting/speaker-edit</code></a>, <a href="#a-meeting-music"><code>meeting/music</code></a>, <a href="#a-meeting-move"><code>meeting/move</code></a>, <a href="#a-meeting-status"><code>meeting/status</code></a>, <a href="#a-meeting-prayer"><code>meeting/prayer</code></a>, <a href="#a-meeting-hymn"><code>meeting/hymn</code></a>, <a href="#a-meeting-details"><code>meeting/details</code></a>, <a href="#a-meeting-business"><code>meeting/business</code></a>, <a href="#a-meeting-agenda"><code>meeting/agenda</code></a></li>
+            </ul>
+        </li>
+    </ul>
+
+    <h2 id="how">How links work</h2>
+    <p>Opening a link never saves anything. The app opens with the change filled in, and nothing changes until the leader taps Save, Confirm, Create, Complete or Add in the app. Every screen a link fills in says &quot;Opened from a link. Check the details before saving.&quot; A link that changes something first fetches the latest data from Google Drive (for up to 8 seconds; offline, it uses the data on the phone and says so), so the leader sees what other leaders saved since you read the files. Tell the leader what each link will do, and that they confirm it in the app.</p>
+    <p>When you give the leader links:</p>
+    <ol>
+        <li>Read the unit's data files first, using the <a href="https://leadershiptracker.app/ai">field guide</a>, and take each item's <code>id</code> from them.</li>
+        <li>Write the full link: <code>https://leadershiptracker.app/open/</code>, the action, <code>#</code>, then the parameters. Don't shorten it or wrap it in a redirect.</li>
+        <li>Write dates and times in <a href="#building-time">building time</a>.</li>
+        <li>For a recurring interview, add <code>due</code>. For a calling's interview or release, add <code>step</code>.</li>
+        <li>Give one link per change, and say in a few words what each one does.</li>
+        <li>Remind the leader that the app opens with the change filled in, and they confirm it there.</li>
+    </ol>
+    <p>App links need Leadership Tracker 0.2.24 or later. An older app opens normally and ignores the link. An action this copy of the app does not know shows &quot;Update needed: This link needs a newer version of Leadership Tracker&quot; with a store link.</p>
+
+    <h2 id="format">Link format</h2>
+    <p class="example"><code>https://leadershiptracker.app/open/&lt;action&gt;#&lt;param&gt;=&lt;value&gt;&amp;&lt;param&gt;=&lt;value&gt;</code></p>
+    <ul>
+        <li>Always <code>https</code> and the host <code>leadershiptracker.app</code> exactly (no <code>www</code>). The action is the path after <code>/open/</code>, written in lower case exactly as listed. The app ignores capitals and a trailing slash in the action.</li>
+        <li>Parameters go after the <code>#</code>, as <code>name=value</code> pairs joined by <code>&amp;</code>. Browsers never send the <code>#</code> part to the web server, so the names in a link stay on the phone.</li>
+        <li>A <code>?</code> part (before the <code>#</code>) is read too, because an AI sometimes writes one by mistake. Write parameters after the <code>#</code>. For a parameter in both parts, the <code>#</code> part wins.</li>
+        <li>Parameter names are not case-sensitive (<code>setApartBy</code> and <code>setapartby</code> are the same parameter), but write them as listed. If a parameter appears twice, the first one counts.</li>
+        <li>URL-encode every value, as <code>encodeURIComponent</code> does: a space is <code>%20</code>, a new line is <code>%0A</code>, <code>&amp;</code> is <code>%26</code>, <code>#</code> is <code>%23</code>, <code>%</code> is <code>%25</code>. A <code>+</code> is a literal plus sign, never a space. A value whose percent-encoding is broken (a stray <code>%</code>) is left out; if that value is the link's <code>id</code>, the whole link is incomplete.</li>
+        <li>Keywords (<code>accepted</code>, <code>firstCounselor</code>, <code>opening</code> and so on) are English whatever language the app is set to, and are matched ignoring capitals. Names, titles, reasons and notes are free text in any language.</li>
+        <li>A blank value (<code>name=</code>) gives nothing; leave the parameter out instead. Parameters an action does not use are ignored.</li>
+        <li><code>v</code> is an optional format version. Only <code>1</code> exists, and the app does not read it, so it can be left out.</li>
+        <li>Each link does one action. To make several changes, give several links.</li>
+        <li>When a link opens in a browser instead of the app (the app is not installed, or an AI app opened the link in its own browser), leadershiptracker.app shows a page with an &quot;Open in Leadership Tracker&quot; button that hands the same link to the app, plus store links.</li>
+        <li>The app also accepts <code>com.bshapiro.leadershiptracker://open/&lt;action&gt;#...</code> with the same parameters. It exists for the web fallback page; always give leaders the https form.</li>
+    </ul>
+
+    <h2 id="building-time">Building time</h2>
+    <p>Every date and time in a link is building time: the wall-clock time where the unit meets, in the unit's time zone (<code>unitTimeZone</code> in <code>config.json</code>, an IANA name such as <code>America/Denver</code>). Write the time a leader would read on a clock in the meetinghouse, whatever time zone you or the leader's phone are in. Never convert to UTC and never add an offset. If <code>unitTimeZone</code> is blank (or names a zone the phone doesn't know), the app reads the link in the time zone of the phone that opens it. Work out &quot;today&quot; and &quot;next Sunday&quot; in the unit's time zone too.</p>
+    <p>For example, in a unit whose <code>unitTimeZone</code> is <code>America/Denver</code>, an appointment at 7:00 PM in the meetinghouse is <code>time=19:00</code>, even if the leader is traveling in another time zone when they tap the link.</p>
+
+    <h2 id="cannot">What links can't do</h2>
+    <p>A link can't:</p>
+    <ul>
+        <li>delete or archive anything (a record, a speaker, a business item, a meeting), or Undo</li>
+        <li>change Settings (interview times, meeting templates, the calendar, the unit's time zone, message templates, and so on)</li>
+        <li>sign in, link a Google Drive folder, or import or edit the member list</li>
+        <li>generate the stake release and sustaining report</li>
+        <li>change who an item is for (the person's name on an interview or calling)</li>
+        <li>change a recurring interview's type, cadence or rotation after it is created (<code>edit</code> changes only the next appointment's leader)</li>
+        <li>send a text or email (<code>ask</code> and <code>reminder</code> open the message; the leader taps Text or Email, and the phone's own app sends it)</li>
+        <li>mark an event complete or clear an event's time</li>
+    </ul>
+    <p>If the leader asks for one of these, tell them to do it in the app.</p>
+
+    <h2 id="finding">Finding an existing item</h2>
+    <p>Links that create something new (<code>interview/new</code>, <code>calling/new</code>, <code>meeting/new</code> and so on) need no <code>id</code>. Links that act on something that already exists find it like this:</p>
+    <ul>
+        <li>A link that acts on something that already exists finds it by <code>id</code> when the link has one; an <code>id</code> always wins over a <code>name</code>. Use the record's <code>id</code> field from <code>interviews.json</code>, <code>callings.json</code> or <code>programs.json</code> exactly as written. Prefer the <code>id</code> whenever you have read it from the files.</li>
+        <li>A calling's interview and release are steps of the calling, not records of their own: use the calling's <code>id</code> with <code>step=interview</code> or <code>step=release</code>. Without <code>step</code>, when both are waiting, the app asks which.</li>
+        <li>A recurring interview has a next appointment in every cycle. Add <code>due=YYYY-MM</code>, the <code>dueDate</code> of its earliest pending slot (the slot with <code>status</code> <code>pending</code> and the lowest <code>slotIndex</code>). If the link's <code>due</code> no longer matches (someone completed that cycle since you read the file), the app refuses rather than act on the next cycle. <code>complete</code> requires it; every other action is safer with it.</li>
+        <li>Without an <code>id</code>, the app matches <code>name</code>. Names are compared ignoring capitals, accents and punctuation, and one leading title word is dropped from the link's name when more words follow it (Brother, Sister, Bro., Sis., Elder, President, Bishop, and the same titles in Spanish, Portuguese and French). Two names match when every word of one is in the other, in either direction: &quot;Jensen&quot; matches &quot;Daniel R. Jensen&quot;, and &quot;Daniel Robert Jensen&quot; matches &quot;Daniel Jensen&quot;, but &quot;Mary Jo Abbott&quot; does not match &quot;Mary Ellen Abbott&quot;. A name is compared with the item's name and with the member it is linked to.</li>
+        <li>Only the items an action applies to are searched (for example, <code>complete</code> searches unfinished appointments). For a calling's release, the name is the person being released. <code>reason</code> narrows a Schedule match (every word must match the one-time interview's reason, the recurring interview's type, or the calling's title). <code>calling</code> narrows a calling match by its title. <code>step</code> picks a calling's interview or release.</li>
+        <li>One match: the action's screen opens. It names the person and the item first, so the leader can see a wrong match before saving.</li>
+        <li>Several matches, or none: a &quot;Which one?&quot; list opens, with the link's name already in its search box and the items the action applies to below it. The leader taps the right one and the rest of the link carries over. With no match the list says so (&quot;Nobody named ... matched&quot;) and shows everything the action applies to. The app never guesses.</li>
+        <li>An event has no person, so a name never finds one. Reach an event only by its <code>id</code>.</li>
+        <li>An <code>id</code> that is not in the files, or belongs to a deleted record, shows &quot;Not found: This item no longer exists, or belongs to a different unit.&quot; An archived record cannot be changed by a link: &quot;This is archived, so a link can't change it&quot;, with a button to open it read-only.</li>
+    </ul>
+    <p class="caption">What a name is searched among</p>
+    <table>
+<thead><tr><th>Action</th><th>Searched among</th></tr></thead>
+<tbody>
+<tr><td><code>book</code></td><td>People waiting for a date, and booked appointments that aren't finished (recurring interviews due in a future month included)</td></tr>
+<tr><td><code>complete</code></td><td>Unfinished appointments</td></tr>
+<tr><td><code>ask</code></td><td>People waiting for a date</td></tr>
+<tr><td><code>clear</code></td><td>Booked one-time and recurring interviews, and booked calling interviews and releases</td></tr>
+<tr><td><code>reminder</code></td><td>Booked appointments</td></tr>
+<tr><td><code>edit</code></td><td>Unfinished one-time and recurring interviews and calling interviews and releases; with a calling field, callings in progress</td></tr>
+<tr><td><code>calling/step</code>, <code>calling/meeting</code></td><td>Work items in progress (for a release, only those with someone to release)</td></tr>
+<tr><td><code>meeting/status</code></td><td>That meeting's speakers and prayer givers</td></tr>
+<tr><td><code>meeting/move</code></td><td>That meeting's speakers and musical numbers' performers</td></tr>
+<tr><td><code>meeting/speaker-edit</code></td><td>That meeting's speakers</td></tr>
+</tbody>
+</table>
+    <p class="caption">Names for new people</p>
+    <p>Links that create something, or set a person on an existing item (<code>interview/new</code>, <code>interview/recurring/new</code>, <code>calling/new</code>, <code>meeting/speaker</code>, <code>meeting/prayer</code>, and <code>releasing</code>, <code>recommendedBy</code> and <code>setApartBy</code>), match the name against the unit's member list. One member matches: linked to that member. Several match: the leader picks one (sheets with no picker save the name as written, without a member link, and say so). None: the name is kept as written, like any name typed by hand.</p>
+
+    <h2 id="meetings">Meetings: picking one, and positions</h2>
+    <ul>
+        <li>Meeting links pick the meeting with <code>id</code> (the meeting's <code>id</code> in <code>programs.json</code>), or <code>date</code>, narrowed by <code>time</code> (the meeting's start time, exactly) and <code>label</code> (matched word by word, ignoring capitals and accents, as names are). An <code>id</code> wins; an <code>id</code> that is not found shows &quot;Not found&quot; and never falls back to the date. <code>calling/meeting</code> names the meeting <code>meetingId</code>, because its <code>id</code> is the calling's.</li>
+        <li>One meeting matches: it opens. Several match, or no meeting is given: a &quot;Which meeting?&quot; list, with the matching meetings first and then the other upcoming ones. (<code>open/meeting</code> lists only the matching meetings; <code>calling/meeting</code> puts them first in its own picker.)</li>
+        <li>No meeting on that date: &quot;There's no meeting on &lt;date&gt;&quot; with Open Meetings and, for today or a later date, Create it. Create it opens the new-meeting form with that date (and time and label) filled in; once the leader taps Create, the original link runs again on the new meeting. (<code>open/meeting</code> and <code>calling/meeting</code> offer only Open Meetings.)</li>
+        <li>A meeting dated before today, or an archived one, opens read-only and a change link says it can't be changed. Its agenda can still be printed (<code>meeting/agenda</code>).</li>
+        <li>Every meeting change opens in the meeting's editor and is saved the way the app saves the same change made by hand, after the leader taps Confirm. If the meeting changed since you read the file, the sheet shows it as it is now.</li>
+    </ul>
+    <p><strong>Positions.</strong> A position is a place in the meeting's Speakers, Hymns, &amp; Musical Numbers list (the items between the sacrament and the closing hymn), counting from 1. Every item counts: speakers (empty speaker slots and declined speakers included), intermediate hymns, musical numbers and other segments. It is the item's place in the meeting's <code>middleItems</code> list as stored, which is the order on screen; it is not the <code>order</code> field, which can have gaps. The prelude and the prayers are not in the list.</p>
+
+    <h2 id="values">Values</h2>
+    <table>
+<thead><tr><th>Value</th><th>Format</th></tr></thead>
+<tbody>
+<tr><td>id</td><td>A record's <code>id</code> from the data files, exactly as written (most are uuids such as <code>3b7e2c91-5d4a-4f08-9c6e-1a2b3c4d5e6f</code>).</td></tr>
+<tr><td>name</td><td>A person's name, matched as described under finding.</td></tr>
+<tr><td>text</td><td>Free text in any language. URL-encode it.</td></tr>
+<tr><td>date</td><td><code>YYYY-MM-DD</code>, a real calendar date (<code>2027-01-10</code>). Building time.</td></tr>
+<tr><td>month</td><td><code>YYYY-MM</code> (<code>2027-01</code>).</td></tr>
+<tr><td>time</td><td><code>HH:MM</code>, 24-hour, always two digits each (<code>07:30</code>, <code>19:00</code>; never <code>7:30</code>). Building time.</td></tr>
+<tr><td>minutes (appointments)</td><td>A whole number from 5 to 90: an appointment's length.</td></tr>
+<tr><td>minutes (meeting speakers)</td><td>A whole number from 1 to 120: a speaker's requested length.</td></tr>
+<tr><td>position</td><td>A whole number from 1 to 999: a place in the meeting's Speakers, Hymns, &amp; Musical Numbers list.</td></tr>
+<tr><td>hymn number</td><td>A whole number from 1 to 9999: a hymn's number in the hymnbook.</td></tr>
+<tr><td>names</td><td>Several names, one per line, with <code>%0A</code> between them.</td></tr>
+<tr><td>keyword</td><td>One of the listed words, matched ignoring capitals.</td></tr>
+</tbody>
+</table>
+
+    <h3 id="leaders">Leaders</h3>
+    <p>Who an appointment is with. Each action accepts only the values that kind of item allows in the app; any other value is left out and named.</p>
+    <table>
+<thead><tr><th>Keyword</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>president</code></td><td>The bishop (in a ward) or the stake president (in a stake).</td></tr>
+<tr><td><code>firstCounselor</code></td><td>The first counselor.</td></tr>
+<tr><td><code>secondCounselor</code></td><td>The second counselor.</td></tr>
+<tr><td><code>anyCounselor</code></td><td>Either counselor.</td></tr>
+<tr><td><code>anyBishopric</code></td><td>Anyone in the bishopric (ward) or stake presidency (stake).</td></tr>
+<tr><td><code>presidency</code></td><td>Events only: the whole bishopric or presidency together.</td></tr>
+<tr><td><code>none</code></td><td>Events only: no leader.</td></tr>
+</tbody>
+</table>
+    <p class="caption">Also accepted</p>
+    <table>
+<thead><tr><th>Written</th><th>Means</th></tr></thead>
+<tbody>
+<tr><td><code>bishop</code></td><td><code>president</code></td></tr>
+<tr><td><code>stakePresident</code></td><td><code>president</code></td></tr>
+<tr><td><code>counselor</code></td><td><code>anyCounselor</code></td></tr>
+<tr><td><code>bishopric</code></td><td><code>anyBishopric</code>, except on an event, where it means <code>presidency</code> (the whole group)</td></tr>
+<tr><td><code>presidency</code></td><td><code>anyBishopric</code>, except on an event, where it means the whole group</td></tr>
+</tbody>
+</table>
+    <p class="caption">Which leaders each kind of item allows</p>
+    <table>
+<thead><tr><th>Item</th><th>Values</th></tr></thead>
+<tbody>
+<tr><td>One-time interview, calling interview or release; <code>interviewLeader</code>, <code>releaseLeader</code></td><td><code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code>, <code>anyCounselor</code>, <code>anyBishopric</code></td></tr>
+<tr><td>Recurring interview (<code>book</code>, <code>edit</code>, <code>rotation</code>)</td><td><code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code>, <code>anyCounselor</code></td></tr>
+<tr><td>Event</td><td><code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code>, <code>anyCounselor</code>, <code>anyBishopric</code>, <code>presidency</code>, <code>none</code></td></tr>
+<tr><td>Who conducted it (<code>by</code>)</td><td><code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code></td></tr>
+</tbody>
+</table>
+    <p>Who conducted an interview or release (<code>by</code>). Aliases <code>bishop</code> and <code>stakePresident</code> mean <code>president</code>. A recurring interview's rotation: one leader (always that leader) or two separated by a comma (alternating), from <code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code>, <code>anyCounselor</code>. The same leader twice is one leader. More than two is not understood.</p>
+
+    <h3 id="steps">Calling steps</h3>
+    <p>The steps of a calling or other work item, as the app's own keys. Which items have which step is in <a href="#a-calling-step"><code>calling/step</code></a>.</p>
+    <table>
+<thead><tr><th>Key</th><th>Step</th></tr></thead>
+<tbody>
+<tr><td><code>leadership</code></td><td>Leadership Approval</td></tr>
+<tr><td><code>governmentCertifications</code></td><td>Government Certifications</td></tr>
+<tr><td><code>bishop</code></td><td>Bishop Approval (stake units only)</td></tr>
+<tr><td><code>highCouncil</code></td><td>High Council Approval (stake units only)</td></tr>
+<tr><td><code>interview</code></td><td>Interview</td></tr>
+<tr><td><code>release</code></td><td>Release (the previous holder)</td></tr>
+<tr><td><code>sustaining</code></td><td>Sustaining (for an advancement, baby blessing or baptism: its place on the meeting agenda)</td></tr>
+<tr><td><code>settingApart</code></td><td>Setting Apart</td></tr>
+<tr><td><code>lcrUpdate</code></td><td>LCR Update</td></tr>
+<tr><td><code>youthProtection</code></td><td>Youth Protection Training</td></tr>
+</tbody>
+</table>
+    <p>Status keywords: <code>governmentCertifications</code> takes <code>active</code> or <code>notApplicable</code>; <code>youthProtection</code> takes <code>completed</code> or <code>notNeeded</code>. <code>notApplicable</code> is &quot;Under 18 (N/A)&quot;; <code>notNeeded</code> is &quot;Not needed&quot;.</p>
+
+    <h3 id="other-keywords">Other keywords</h3>
+    <table>
+<thead><tr><th>Value</th><th>Keywords</th></tr></thead>
+<tbody>
+<tr><td>Kind of work item</td><td><code>calling</code>, <code>advancement</code>, <code>babyBlessing</code>, <code>baptism</code>, <code>melchizedek</code>. Ward units have <code>calling</code>, <code>advancement</code>, <code>babyBlessing</code> and <code>baptism</code>; stake units have <code>calling</code> and <code>melchizedek</code>.</td></tr>
+<tr><td>Priesthood office</td><td><code>deacon</code>, <code>teacher</code>, <code>priest</code>, <code>elder</code>, <code>highPriest</code>. Priesthood offices. An advancement goes from none, <code>deacon</code> or <code>teacher</code> to <code>deacon</code>, <code>teacher</code> or <code>priest</code>; a Melchizedek Priesthood ordination from none or <code>elder</code> to <code>elder</code> or <code>highPriest</code>.</td></tr>
+<tr><td>Calling interview outcome</td><td><code>accepted</code>, <code>declined</code></td></tr>
+<tr><td>Speaker or prayer status</td><td><code>pending</code>, <code>accepted</code>, <code>declined</code>. A speaker's or prayer giver's status. Links that add someone accept only <code>pending</code> and <code>accepted</code>; <code>meeting/status</code> also accepts <code>declined</code>.</td></tr>
+<tr><td>Prayer</td><td><code>opening</code>, <code>closing</code> (<code>invocation</code> and <code>benediction</code> in <code>programs.json</code>)</td></tr>
+<tr><td>Meeting hymn</td><td><code>opening</code>, <code>sacrament</code>, <code>closing</code></td></tr>
+<tr><td>Music</td><td><code>hymn</code>, <code>musicalNumber</code>, <code>prelude</code></td></tr>
+<tr><td>Business item</td><td>See <code>meeting/business</code></td></tr>
+<tr><td>Yes or no</td><td><code>yes</code>, <code>no</code></td></tr>
+</tbody>
+</table>
+
+    <h2 id="problems">When something is wrong</h2>
+    <ul>
+        <li>A link missing a value it can't do without (marked &quot;yes&quot; under Required), or whose <code>id</code> is damaged, shows &quot;Link incomplete: This link isn't complete, so there's nothing to open.&quot;</li>
+        <li>A link missing a value a form can be opened without (marked &quot;yes, opens blank&quot;) opens the form with that field empty and says &quot;The link left out: ...&quot;.</li>
+        <li>A value the app can't read (a bad date, a keyword not in the list, a number out of range, a value that does not apply to the item found) is left out and named on screen (&quot;Part of the link wasn't understood ...&quot;). The rest of the link still works.</li>
+        <li>An action this copy of the app does not know shows &quot;Update needed: This link needs a newer version of Leadership Tracker&quot; with a store link.</li>
+        <li>If the leader has an unsaved form open, the app shows &quot;Finish what you're working on&quot; and does nothing else. The leader saves or closes the form and taps the link again.</li>
+        <li>If the latest data couldn't be fetched, the screen says &quot;The latest data couldn't be fetched, so this uses what's on this device.&quot;</li>
+        <li>Links work the same in device-only mode (no Google Drive), without the fetch. An AI can't read a device-only unit's data, so links there come from the leader's own words.</li>
+    </ul>
+
+    <h2 id="actions">Actions</h2>
+    <p>In the parameter tables, <strong>Required</strong> is "yes" when the link can't do without it (missing, the app says the link isn't complete and opens nothing), "yes, opens blank" when the screen still opens with that field empty and names it, or names the alternatives ("<code>id</code> or <code>name</code>": give one).</p>
+    <table>
+<thead><tr><th>Action</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><a href="#a-schedule"><code>schedule</code></a></td><td>Open the Schedule tab.</td></tr>
+<tr><td><a href="#a-callings"><code>callings</code></a></td><td>Open the Callings tab.</td></tr>
+<tr><td><a href="#a-meetings"><code>meetings</code></a></td><td>Open the Meetings tab.</td></tr>
+<tr><td><a href="#a-messages"><code>messages</code></a></td><td>Open the Messages screen (reminders and ask-to-schedule messages).</td></tr>
+<tr><td><a href="#a-meeting"><code>meeting</code></a></td><td>Open one meeting.</td></tr>
+<tr><td><a href="#a-item"><code>item</code></a></td><td>Open any one record by its id.</td></tr>
+<tr><td><a href="#a-ai-setup"><code>ai-setup</code></a></td><td>Open the AI Assistant screen in Settings.</td></tr>
+<tr><td><a href="#a-interview-new"><code>interview/new</code></a></td><td>Start a new one-time interview, filled in.</td></tr>
+<tr><td><a href="#a-book"><code>book</code></a></td><td>Book or reschedule an appointment.</td></tr>
+<tr><td><a href="#a-complete"><code>complete</code></a></td><td>Mark an appointment complete, or record a calling interview's outcome.</td></tr>
+<tr><td><a href="#a-ask"><code>ask</code></a></td><td>Ask someone to schedule, by text or email.</td></tr>
+<tr><td><a href="#a-clear"><code>clear</code></a></td><td>Clear a booked appointment so it goes back to Needs scheduling.</td></tr>
+<tr><td><a href="#a-edit"><code>edit</code></a></td><td>Change an appointment's or calling's details (not its date or time: use <code>book</code>).</td></tr>
+<tr><td><a href="#a-reminder"><code>reminder</code></a></td><td>Send an appointment reminder, by text or email.</td></tr>
+<tr><td><a href="#a-interviews-add-list"><code>interviews/add-list</code></a></td><td>Add a list of people as one-time interviews for one reason.</td></tr>
+<tr><td><a href="#a-event-new"><code>event/new</code></a></td><td>Start a new event (a calendar appointment with no person, such as a council meeting).</td></tr>
+<tr><td><a href="#a-interview-recurring-new"><code>interview/recurring/new</code></a></td><td>Start a new recurring interview.</td></tr>
+<tr><td><a href="#a-calling-new"><code>calling/new</code></a></td><td>Start a new calling or other work item (advancement, baby blessing, baptism, Melchizedek Priesthood ordination).</td></tr>
+<tr><td><a href="#a-calling-step"><code>calling/step</code></a></td><td>Mark one step of a calling or other work item done.</td></tr>
+<tr><td><a href="#a-calling-meeting"><code>calling/meeting</code></a></td><td>Put a calling's sustaining or release (or a work item's agenda item) on a meeting.</td></tr>
+<tr><td><a href="#a-meeting-new"><code>meeting/new</code></a></td><td>Start a new meeting.</td></tr>
+<tr><td><a href="#a-meeting-speaker"><code>meeting/speaker</code></a></td><td>Put a speaker in a meeting.</td></tr>
+<tr><td><a href="#a-meeting-speaker-edit"><code>meeting/speaker-edit</code></a></td><td>Change a speaker's topic, length or notes.</td></tr>
+<tr><td><a href="#a-meeting-music"><code>meeting/music</code></a></td><td>Add an intermediate hymn or a musical number, or set the prelude.</td></tr>
+<tr><td><a href="#a-meeting-move"><code>meeting/move</code></a></td><td>Move an item in the Speakers, Hymns, &amp; Musical Numbers list.</td></tr>
+<tr><td><a href="#a-meeting-status"><code>meeting/status</code></a></td><td>Record that a speaker or prayer giver accepted, declined, or is pending again.</td></tr>
+<tr><td><a href="#a-meeting-prayer"><code>meeting/prayer</code></a></td><td>Set the opening or closing prayer.</td></tr>
+<tr><td><a href="#a-meeting-hymn"><code>meeting/hymn</code></a></td><td>Set the opening, sacrament or closing hymn.</td></tr>
+<tr><td><a href="#a-meeting-details"><code>meeting/details</code></a></td><td>Change the meeting's information: presiding, conducting, music, visitors, start time, label.</td></tr>
+<tr><td><a href="#a-meeting-business"><code>meeting/business</code></a></td><td>Add a business item or announcement to a meeting.</td></tr>
+<tr><td><a href="#a-meeting-agenda"><code>meeting/agenda</code></a></td><td>Print or share a meeting's agenda.</td></tr>
+</tbody>
+</table>
+
+    <h2 id="g-navigation">Navigation (opens a screen; nothing changes)</h2>
+<h3 id="a-schedule"><code>schedule</code>: Open the Schedule tab</h3>
+<p class="path"><code>https://leadershiptracker.app/open/schedule</code></p>
+<p><strong>Opens:</strong> The Schedule tab in the chosen view. Nothing changes.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>view</code></td><td>no</td><td><code>upcoming</code>, <code>needs</code>, <code>completed</code></td><td><code>upcoming</code>: the normal view. <code>needs</code>: the Needs scheduling filter. <code>completed</code>: the Completed view. Default: upcoming.</td></tr>
+</tbody>
+</table>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/schedule#view=needs</code><br>Show who needs scheduling.</p>
+
+<h3 id="a-callings"><code>callings</code>: Open the Callings tab</h3>
+<p class="path"><code>https://leadershiptracker.app/open/callings</code></p>
+<p><strong>Opens:</strong> The Callings tab. Nothing changes.</p>
+<p>No parameters.</p>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/callings</code><br>Open the Callings tab.</p>
+
+<h3 id="a-meetings"><code>meetings</code>: Open the Meetings tab</h3>
+<p class="path"><code>https://leadershiptracker.app/open/meetings</code></p>
+<p><strong>Opens:</strong> The Meetings tab. Nothing changes.</p>
+<p>No parameters.</p>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/meetings</code><br>Open the Meetings tab.</p>
+
+<h3 id="a-messages"><code>messages</code>: Open the Messages screen (reminders and ask-to-schedule messages)</h3>
+<p class="path"><code>https://leadershiptracker.app/open/messages</code></p>
+<p><strong>Opens:</strong> The Messages screen in the chosen view. Nothing is sent.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>view</code></td><td>no</td><td><code>reminders</code>, <code>ask</code></td><td><code>reminders</code>: appointment reminders. <code>ask</code>: Ask to schedule. Default: reminders.</td></tr>
+</tbody>
+</table>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/messages#view=ask</code><br>Open Ask to schedule.</p>
+
+<h3 id="a-meeting"><code>meeting</code>: Open one meeting</h3>
+<p class="path"><code>https://leadershiptracker.app/open/meeting</code></p>
+<p><strong>Opens:</strong> The meeting's editor. A meeting dated before today, or an archived one, opens read-only. Nothing changes.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>no</td><td>id</td><td>The meeting's <code>id</code> from <code>programs.json</code>. Wins over <code>date</code>.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The meeting date. With neither <code>id</code> nor <code>date</code>, the leader picks from the upcoming meetings.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The meeting's start time, when several meetings share a date (stake conference).</td></tr>
+<tr><td><code>label</code></td><td>no</td><td>text</td><td>The meeting's label (&quot;Adult Session&quot;), when several share a date. Matched word by word.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>By <code>date</code>: one meeting opens; several open a &quot;Which meeting?&quot; list of those meetings; none shows &quot;There's no meeting on &lt;date&gt;&quot; with Open Meetings.</li>
+<li>With neither <code>id</code> nor <code>date</code>: a &quot;Which meeting?&quot; list of the upcoming meetings.</li>
+</ul>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting#date=2027-01-10</code><br>Open the meeting on Sunday, January 10, 2027.</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting#id=e5f7a9b1-c3d5-4e7f-9a1b-3c5d7e9f1a2b</code><br>Open a meeting by its id.</p>
+
+<h3 id="a-item"><code>item</code>: Open any one record by its id</h3>
+<p class="path"><code>https://leadershiptracker.app/open/item</code></p>
+<p><strong>Opens:</strong> The record's own screen: a recurring interview's detail screen; a one-time interview's form on the Schedule (a completed one: the Schedule's Completed view, with a note); an event's form; a calling's or other work item's page (read-only once finished); a meeting's editor (read-only when past or archived). An archived record opens read-only. Nothing changes.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>yes</td><td>id</td><td>The record's <code>id</code> from <code>interviews.json</code>, <code>callings.json</code> or <code>programs.json</code>.</td></tr>
+</tbody>
+</table>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/item#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b</code><br>Open a calling's page.</p>
+
+<h3 id="a-ai-setup"><code>ai-setup</code>: Open the AI Assistant screen in Settings</h3>
+<p class="path"><code>https://leadershiptracker.app/open/ai-setup</code></p>
+<p><strong>Opens:</strong> Settings, AI Assistant (&quot;Use with your AI assistant&quot;): the steps for connecting an AI to the unit's Drive files and the setup message to give it. Nothing changes.</p>
+<p>No parameters.</p>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/ai-setup</code><br>Open the AI Assistant setup screen.</p>
+
+    <h2 id="g-schedule">Schedule: interviews, appointments and events</h2>
+<h3 id="a-interview-new"><code>interview/new</code>: Start a new one-time interview, filled in</h3>
+<p class="path"><code>https://leadershiptracker.app/open/interview/new</code></p>
+<p><strong>Opens:</strong> The one-time interview form on the Schedule with the link's values. Save creates it, exactly as when the form is opened from the Schedule's + button.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>name</code></td><td>yes, opens blank</td><td>name</td><td>The person, matched against the member list (one match is linked; several are listed to pick from; none is kept as written).</td></tr>
+<tr><td><code>reason</code></td><td>no</td><td>text</td><td>The reason. If it matches one of the unit's Common Interview Reasons (<code>commonInterviewReasons</code> in <code>config.json</code>) ignoring capitals, the unit's spelling is used; otherwise it is kept as written.</td></tr>
+<tr><td><code>leader</code></td><td>no</td><td><code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code>, <code>anyCounselor</code>, <code>anyBishopric</code></td><td>Who the interview is with. Default: the form's usual default for this phone (which may be blank, and then the leader must pick).</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The appointment day. Without a date, the interview is saved into Needs scheduling.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The appointment time. Used only with <code>date</code> (a time without a date is left out). With a date and no time, the form asks for a time when the unit has a linked calendar.</td></tr>
+<tr><td><code>minutes</code></td><td>no</td><td>5 to 90</td><td>The appointment length. Default: the unit's default length (<code>defaultInterviewDurationMinutes</code>).</td></tr>
+<tr><td><code>notes</code></td><td>no</td><td>text</td><td>The interview's description. It also goes into the calendar event's notes.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>If the person already has an open one-time interview with the same reason, a banner says so and offers &quot;Open that one instead&quot;. Saving anyway is allowed.</li>
+<li>With a <code>date</code>, the banner also lists any other appointment the person has that day. It is a note, never a block.</li>
+</ul>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/interview/new#name=Daniel%20Jensen&amp;reason=Temple%20Recommend%20Interview&amp;leader=president</code><br>A temple recommend interview with the bishop, saved into Needs scheduling.</p>
+<p class="example"><code>https://leadershiptracker.app/open/interview/new#name=Anna%20Price&amp;reason=Youth%20Interview&amp;leader=firstCounselor&amp;date=2027-01-07&amp;time=19:00&amp;minutes=15</code><br>A youth interview booked for Thursday, January 7, 2027 at 7:00 PM building time.</p>
+
+<h3 id="a-book"><code>book</code>: Book or reschedule an appointment</h3>
+<p class="path"><code>https://leadershiptracker.app/open/book</code></p>
+<p><strong>Opens:</strong> The item's own booking screen with the link's values (see the table). If it is already booked, the screen says &quot;Currently booked for ...&quot;, and saving moves it. One action covers booking and rescheduling. Save books it, including the calendar event.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>id</code> or <code>name</code></td><td>id</td><td>The item: a one-time interview, recurring interview or event <code>id</code> from <code>interviews.json</code>, or a calling <code>id</code> from <code>callings.json</code> (add <code>step</code> for its interview or release). Wins over <code>name</code>.</td></tr>
+<tr><td><code>name</code></td><td><code>id</code> or <code>name</code></td><td>name</td><td>The person, when there is no <code>id</code>. Searched among people waiting for a date and booked appointments that aren't finished (recurring interviews due in a future month included). For a calling's release, the person being released.</td></tr>
+<tr><td><code>step</code></td><td>no</td><td><code>interview</code>, <code>release</code></td><td>For a calling: its interview or its release. Needed only when both are waiting; when one is, it is used without asking. Ignored for other items.</td></tr>
+<tr><td><code>reason</code></td><td>no</td><td>text</td><td>Narrows a <code>name</code> match: every word must match the item's reason (a one-time interview's reason, a recurring interview's type, or a calling's title).</td></tr>
+<tr><td><code>due</code></td><td>no</td><td><code>YYYY-MM</code></td><td>For a recurring interview: the <code>dueDate</code> of its earliest pending slot. If it doesn't match the cycle now pending, nothing opens (&quot;A different interview&quot;). Ignored for other items. Recommended for every recurring interview link.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The day. With no <code>time</code>, the screen opens on that day with the time to choose. With neither, it opens as the item's own Set appointment would.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The time. Used only with <code>date</code> (a time without a date is left out).</td></tr>
+<tr><td><code>minutes</code></td><td>no</td><td>5 to 90</td><td>The appointment length. Default: the item's own length.</td></tr>
+<tr><td><code>leader</code></td><td>no</td><td>leader (see Leaders)</td><td>Who the appointment is with. One-time interviews and calling interviews and releases: <code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code>, <code>anyCounselor</code>, <code>anyBishopric</code>. Recurring interviews: <code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code>, <code>anyCounselor</code> (saved with the appointment, so a date is needed). Events: the event values (see Leaders).</td></tr>
+</tbody>
+</table>
+<p class="caption">Booking screen by kind</p>
+<table>
+<thead><tr><th>Item</th><th>Screen</th></tr></thead>
+<tbody>
+<tr><td>One-time interview</td><td>Its form, with the appointment filled in</td></tr>
+<tr><td>Recurring interview</td><td>Its Set appointment sheet (the due month is shown)</td></tr>
+<tr><td>Calling interview or release</td><td>The calling schedule sheet (date, time, length, leader)</td></tr>
+<tr><td>Event (by <code>id</code> only)</td><td>Its form</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Already completed: &quot;This was completed on ...&quot;, and nothing opens.</li>
+<li>A calling whose interview or release is not on the Schedule yet (it is still waiting on approvals): &quot;This calling isn't waiting on that step&quot;, with its status. A finished calling: &quot;This calling is already finished.&quot;</li>
+<li>A recurring interview due in a future month can still be booked.</li>
+<li>The booking screen shows the day's other appointments, so a clash is visible before saving.</li>
+</ul>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/book#id=3b7e2c91-5d4a-4f08-9c6e-1a2b3c4d5e6f&amp;date=2027-01-07&amp;time=19:00</code><br>Book a one-time interview for Thursday, January 7, 2027 at 7:00 PM.</p>
+<p class="example"><code>https://leadershiptracker.app/open/book#id=a9d4f6b2-8c1e-4b3a-b7d5-2e4f6a8c0b1d&amp;due=2027-01&amp;date=2027-01-10&amp;time=09:20</code><br>Book the January 2027 cycle of a recurring interview.</p>
+<p class="example"><code>https://leadershiptracker.app/open/book#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&amp;step=interview&amp;date=2027-01-12&amp;time=18:30&amp;leader=president</code><br>Book a calling's interview with the bishop.</p>
+<p class="example"><code>https://leadershiptracker.app/open/book#name=Daniel%20Jensen&amp;reason=Temple%20Recommend&amp;date=2027-01-07&amp;time=19:00</code><br>Book by name, narrowed by reason.</p>
+
+<h3 id="a-complete"><code>complete</code>: Mark an appointment complete, or record a calling interview's outcome</h3>
+<p class="path"><code>https://leadershiptracker.app/open/complete</code></p>
+<p><strong>Opens:</strong> The item's completion sheet with the link's values: a one-time interview's completion sheet; a recurring interview's slot completion (&quot;which counselor?&quot; when it was planned for either counselor); a calling interview's or release's completion sheet. Complete saves it, with the calendar rule the app always applies.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>id</code> or <code>name</code></td><td>id</td><td>The item: a one-time interview, recurring interview or event <code>id</code> from <code>interviews.json</code>, or a calling <code>id</code> from <code>callings.json</code> (add <code>step</code> for its interview or release). Wins over <code>name</code>.</td></tr>
+<tr><td><code>name</code></td><td><code>id</code> or <code>name</code></td><td>name</td><td>The person, when there is no <code>id</code>. Searched among unfinished appointments (not recurring interviews due in a future month). For a calling's release, the person being released.</td></tr>
+<tr><td><code>step</code></td><td>no</td><td><code>interview</code>, <code>release</code></td><td>For a calling: its interview or its release. Needed only when both are waiting; when one is, it is used without asking. Ignored for other items.</td></tr>
+<tr><td><code>reason</code></td><td>no</td><td>text</td><td>Narrows a <code>name</code> match: every word must match the item's reason (a one-time interview's reason, a recurring interview's type, or a calling's title).</td></tr>
+<tr><td><code>due</code></td><td>for a recurring interview; refused without it</td><td><code>YYYY-MM</code></td><td>For a recurring interview: the <code>dueDate</code> of its earliest pending slot. Required: without it the app refuses (&quot;This link doesn't say which month's interview it's for&quot;) and points the leader to the app. If it doesn't match the cycle now pending, nothing opens.</td></tr>
+<tr><td><code>outcome</code></td><td>no</td><td><code>accepted</code>, <code>declined</code></td><td>A calling interview's outcome: the sheet then offers only that one. Without it, both are offered. Not used for other items.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>When it happened. Default: the appointment's own date and time when that isn't in the future, else now.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>When it happened. One-time interviews and callings only; a recurring interview's completion records a date only.</td></tr>
+<tr><td><code>by</code></td><td>no</td><td><code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code></td><td>Who conducted it. On a recurring interview it is used only when the interview was planned for either counselor, and then only <code>firstCounselor</code> or <code>secondCounselor</code>. Default: the planned leader when that is one person, else blank and the leader must pick.</td></tr>
+<tr><td><code>note</code></td><td>no</td><td>text</td><td>The completion note.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Already completed: &quot;Completed on ...&quot;, and nothing opens.</li>
+<li>Events can't be completed (&quot;Events don't get marked complete&quot;).</li>
+<li>A recurring interview due in a future month has nothing to complete yet, and says so.</li>
+</ul>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/complete#name=Daniel%20Jensen&amp;reason=Temple%20Recommend&amp;date=2027-01-07&amp;time=19:00&amp;by=president</code><br>Mark a one-time interview done, conducted by the bishop.</p>
+<p class="example"><code>https://leadershiptracker.app/open/complete#id=a9d4f6b2-8c1e-4b3a-b7d5-2e4f6a8c0b1d&amp;due=2027-01&amp;date=2027-01-10&amp;note=Went%20well</code><br>Complete the January 2027 cycle of a recurring interview.</p>
+<p class="example"><code>https://leadershiptracker.app/open/complete#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&amp;step=interview&amp;outcome=accepted&amp;by=president</code><br>Record that a calling was accepted at its interview.</p>
+
+<h3 id="a-ask"><code>ask</code>: Ask someone to schedule, by text or email</h3>
+<p class="path"><code>https://leadershiptracker.app/open/ask</code></p>
+<p><strong>Opens:</strong> The person's contact card with &quot;Text: ask to schedule&quot; and &quot;Email: ask to schedule&quot;, worded from the unit's message template (a calling is never named). Nothing is sent or recorded until the leader taps Text or Email; the phone's own Messages or mail app sends it.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>id</code> or <code>name</code></td><td>id</td><td>The item: a one-time interview, recurring interview or event <code>id</code> from <code>interviews.json</code>, or a calling <code>id</code> from <code>callings.json</code> (add <code>step</code> for its interview or release). Wins over <code>name</code>.</td></tr>
+<tr><td><code>name</code></td><td><code>id</code> or <code>name</code></td><td>name</td><td>The person, when there is no <code>id</code>. Searched among people waiting for a date. For a calling's release, the person being released.</td></tr>
+<tr><td><code>step</code></td><td>no</td><td><code>interview</code>, <code>release</code></td><td>For a calling: its interview or its release. Needed only when both are waiting; when one is, it is used without asking. Ignored for other items.</td></tr>
+<tr><td><code>reason</code></td><td>no</td><td>text</td><td>Narrows a <code>name</code> match: every word must match the item's reason (a one-time interview's reason, a recurring interview's type, or a calling's title).</td></tr>
+<tr><td><code>due</code></td><td>no</td><td><code>YYYY-MM</code></td><td>For a recurring interview: the <code>dueDate</code> of its earliest pending slot. If it doesn't match the cycle now pending, nothing opens (&quot;A different interview&quot;). Ignored for other items. Recommended for every recurring interview link.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Already booked: &quot;... is already booked for ...&quot;, with Send a reminder instead.</li>
+<li>Not waiting for a date: says so.</li>
+<li>No phone or email on file: the card says so.</li>
+<li>Events have no person to message.</li>
+</ul>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/ask#id=3b7e2c91-5d4a-4f08-9c6e-1a2b3c4d5e6f</code><br>Ask the person to schedule.</p>
+<p class="example"><code>https://leadershiptracker.app/open/ask#name=Maria%20Alvarez</code><br>Ask by name.</p>
+
+<h3 id="a-clear"><code>clear</code>: Clear a booked appointment so it goes back to Needs scheduling</h3>
+<p class="path"><code>https://leadershiptracker.app/open/clear</code></p>
+<p><strong>Opens:</strong> The item's own booking screen with the appointment already removed and a note saying so: a one-time interview's form, or the appointment sheet of a recurring interview or a calling interview or release. Save confirms the clear. A calendar event that hasn't happened yet is removed too; a past one is kept.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>id</code> or <code>name</code></td><td>id</td><td>The item: a one-time interview, recurring interview or event <code>id</code> from <code>interviews.json</code>, or a calling <code>id</code> from <code>callings.json</code> (add <code>step</code> for its interview or release). Wins over <code>name</code>.</td></tr>
+<tr><td><code>name</code></td><td><code>id</code> or <code>name</code></td><td>name</td><td>The person, when there is no <code>id</code>. Searched among booked appointments that aren't finished (one-time and recurring interviews, calling interviews and releases). For a calling's release, the person being released.</td></tr>
+<tr><td><code>step</code></td><td>no</td><td><code>interview</code>, <code>release</code></td><td>For a calling: its interview or its release. Needed only when both are waiting; when one is, it is used without asking. Ignored for other items.</td></tr>
+<tr><td><code>reason</code></td><td>no</td><td>text</td><td>Narrows a <code>name</code> match: every word must match the item's reason (a one-time interview's reason, a recurring interview's type, or a calling's title).</td></tr>
+<tr><td><code>due</code></td><td>no</td><td><code>YYYY-MM</code></td><td>For a recurring interview: the <code>dueDate</code> of its earliest pending slot. If it doesn't match the cycle now pending, nothing opens (&quot;A different interview&quot;). Ignored for other items. Recommended for every recurring interview link.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Not booked: &quot;... has no appointment to clear.&quot;</li>
+<li>Events can't be cleared: &quot;Change the time or delete it in the app.&quot;</li>
+<li>A recurring interview's Save clears only the booking the screen showed. If that cycle was completed or re-booked in the meantime, Save saves nothing.</li>
+</ul>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/clear#name=Daniel%20Jensen</code><br>He cancelled: put him back in Needs scheduling.</p>
+<p class="example"><code>https://leadershiptracker.app/open/clear#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&amp;step=release</code><br>Clear a calling's release appointment.</p>
+
+<h3 id="a-edit"><code>edit</code>: Change an appointment's or calling's details (not its date or time: use <code>book</code>)</h3>
+<p class="path"><code>https://leadershiptracker.app/open/edit</code></p>
+<p><strong>Opens:</strong> The item's own edit screen with the changes filled in, or, for a calling or other work item, its page with a confirm sheet listing each change as before and after. Save or Confirm saves, including the calendar update when a leader or length changes.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>id</code> or <code>name</code></td><td>id</td><td>The item: a one-time interview, recurring interview or event <code>id</code> from <code>interviews.json</code>, or a calling <code>id</code> from <code>callings.json</code> (add <code>step</code> for its interview or release). Wins over <code>name</code>.</td></tr>
+<tr><td><code>name</code></td><td><code>id</code> or <code>name</code></td><td>name</td><td>The person, when there is no <code>id</code>. Searched among unfinished one-time and recurring interviews and calling interviews and releases; with a calling field, callings in progress. For a calling's release, the person being released.</td></tr>
+<tr><td><code>step</code></td><td>no</td><td><code>interview</code>, <code>release</code></td><td>For a calling: its interview or its release. Needed only when both are waiting; when one is, it is used without asking. Ignored for other items.</td></tr>
+<tr><td><code>due</code></td><td>no</td><td><code>YYYY-MM</code></td><td>For a recurring interview: the <code>dueDate</code> of its earliest pending slot. If it doesn't match the cycle now pending, nothing opens (&quot;A different interview&quot;). Ignored for other items. Recommended for every recurring interview link.</td></tr>
+<tr><td><code>reason</code></td><td>no</td><td>text</td><td>One-time interview: the new reason (matched to the Common Interview Reasons like <code>interview/new</code>). In <code>edit</code>, <code>reason</code> is a new value and does not narrow a name match.</td></tr>
+<tr><td><code>title</code></td><td>no</td><td>text</td><td>Event: the new title.</td></tr>
+<tr><td><code>leader</code></td><td>no</td><td>leader (see Leaders)</td><td>The new leader, from the values the item allows (as for <code>book</code>). Recurring interview: the next appointment's leader only. Calling interview or release found on the Schedule: that step's leader.</td></tr>
+<tr><td><code>minutes</code></td><td>no</td><td>5 to 90</td><td>One-time interview or event: the new length.</td></tr>
+<tr><td><code>notes</code></td><td>no</td><td>text</td><td>One-time interview or event: the new description.</td></tr>
+<tr><td><code>calling</code></td><td>no</td><td>text</td><td>Calling: the new calling title.</td></tr>
+<tr><td><code>organization</code></td><td>no</td><td>text</td><td>Calling: the new organization.</td></tr>
+<tr><td><code>recommendedBy</code></td><td>no</td><td>name</td><td>Calling: who recommended the person (member lookup).</td></tr>
+<tr><td><code>releasing</code></td><td>no</td><td>name</td><td>Calling: the previous holder to release (member lookup).</td></tr>
+<tr><td><code>interviewLeader</code></td><td>no</td><td><code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code>, <code>anyCounselor</code>, <code>anyBishopric</code></td><td>Any work item: who does the interview. Changes only while the interview is not done.</td></tr>
+<tr><td><code>releaseLeader</code></td><td>no</td><td><code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code>, <code>anyCounselor</code>, <code>anyBishopric</code></td><td>Calling: who does the release. Changes only while someone is named to release and the release is not done.</td></tr>
+</tbody>
+</table>
+<p class="caption">Fields a link can change</p>
+<table>
+<thead><tr><th>Item</th><th>Fields</th></tr></thead>
+<tbody>
+<tr><td>One-time interview</td><td><code>reason</code>, <code>leader</code>, <code>minutes</code>, <code>notes</code></td></tr>
+<tr><td>Recurring interview</td><td><code>leader</code> for the next appointment only (it is saved with the appointment, so if none is booked the sheet asks for a date)</td></tr>
+<tr><td>Event (by <code>id</code> only)</td><td><code>title</code>, <code>leader</code>, <code>minutes</code>, <code>notes</code></td></tr>
+<tr><td>Calling</td><td><code>calling</code>, <code>organization</code>, <code>recommendedBy</code>, <code>releasing</code>, <code>interviewLeader</code>, <code>releaseLeader</code></td></tr>
+<tr><td>Advancement, baby blessing, baptism, Melchizedek ordination</td><td><code>interviewLeader</code></td></tr>
+</tbody>
+</table>
+<ul>
+<li>Any of <code>calling</code>, <code>organization</code>, <code>recommendedBy</code>, <code>releasing</code>, <code>interviewLeader</code> or <code>releaseLeader</code> makes the link a calling edit: the calling is found by its <code>id</code>, or by <code>name</code> among callings in progress. Nothing narrows a calling edit by name, so with several matches the leader picks; use the <code>id</code>.</li>
+<li>To change the leader of a calling's interview or release whatever its state, use <code>interviewLeader</code> or <code>releaseLeader</code> with the calling's <code>id</code>. <code>leader</code> alone works only once that step is on the Schedule.</li>
+<li>A field the item doesn't have is left out and named. A value equal to what is already there is not a change; if nothing would change, the sheet says so.</li>
+<li><code>releasing</code> and <code>recommendedBy</code> are matched to the member list; a name that matches several members is saved as written, without a member link, and the sheet says so.</li>
+<li>The person's name can't be changed by a link.</li>
+</ul>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/edit#id=3b7e2c91-5d4a-4f08-9c6e-1a2b3c4d5e6f&amp;leader=firstCounselor&amp;minutes=30</code><br>Move a one-time interview to the first counselor, 30 minutes.</p>
+<p class="example"><code>https://leadershiptracker.app/open/edit#id=6d1f3a5c-7e9b-4d2f-a4c6-8e0a2c4e6f8a&amp;title=Ward%20Council&amp;minutes=60</code><br>Rename an event and set its length.</p>
+<p class="example"><code>https://leadershiptracker.app/open/edit#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&amp;organization=Primary&amp;interviewLeader=secondCounselor</code><br>Change a calling's organization and who does its interview.</p>
+
+<h3 id="a-reminder"><code>reminder</code>: Send an appointment reminder, by text or email</h3>
+<p class="path"><code>https://leadershiptracker.app/open/reminder</code></p>
+<p><strong>Opens:</strong> The person's contact card with &quot;Text: reminder&quot; and &quot;Email: reminder&quot;, worded from the unit's reminder template (a calling is never named). Nothing is sent or recorded until the leader taps Text or Email.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>id</code> or <code>name</code></td><td>id</td><td>The item: a one-time interview, recurring interview or event <code>id</code> from <code>interviews.json</code>, or a calling <code>id</code> from <code>callings.json</code> (add <code>step</code> for its interview or release). Wins over <code>name</code>.</td></tr>
+<tr><td><code>name</code></td><td><code>id</code> or <code>name</code></td><td>name</td><td>The person, when there is no <code>id</code>. Searched among booked appointments. For a calling's release, the person being released.</td></tr>
+<tr><td><code>step</code></td><td>no</td><td><code>interview</code>, <code>release</code></td><td>For a calling: its interview or its release. Needed only when both are waiting; when one is, it is used without asking. Ignored for other items.</td></tr>
+<tr><td><code>reason</code></td><td>no</td><td>text</td><td>Narrows a <code>name</code> match: every word must match the item's reason (a one-time interview's reason, a recurring interview's type, or a calling's title).</td></tr>
+<tr><td><code>due</code></td><td>no</td><td><code>YYYY-MM</code></td><td>For a recurring interview: the <code>dueDate</code> of its earliest pending slot. If it doesn't match the cycle now pending, nothing opens (&quot;A different interview&quot;). Ignored for other items. Recommended for every recurring interview link.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Not booked yet: &quot;... has no appointment yet&quot;, with Ask to schedule instead when they are waiting for a date.</li>
+<li>Booked with a date but no time: &quot;A reminder needs a time. Add one first&quot;, with Add a time.</li>
+<li>Already started or past: &quot;This appointment has already started.&quot;</li>
+<li>No phone or email on file: the card says so.</li>
+</ul>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/reminder#name=Daniel%20Jensen</code><br>Remind him of his appointment.</p>
+
+<h3 id="a-interviews-add-list"><code>interviews/add-list</code>: Add a list of people as one-time interviews for one reason</h3>
+<p class="path"><code>https://leadershiptracker.app/open/interviews/add-list</code></p>
+<p><strong>Opens:</strong> Add from a list, with the names pasted in, the reason set and Find members already run. Its preview is the confirmation: each name matched to the member list; anyone who already has an open interview for that reason, or who matched no member, starts unticked. Add creates them as one-time interviews with no date, in Needs scheduling.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>names</code></td><td>yes, opens blank</td><td>names, one per line</td><td>One name per line, <code>%0A</code> between names. A line with a digit or &quot;@&quot; is not read as a name.</td></tr>
+<tr><td><code>reason</code></td><td>yes, opens blank</td><td>text</td><td>The reason, for everyone in the list.</td></tr>
+</tbody>
+</table>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/interviews/add-list#reason=Temple%20Recommend%20Interview&amp;names=Daniel%20Jensen%0AMaria%20Alvarez%0AAnna%20Price</code><br>Three people who need a temple recommend interview.</p>
+
+<h3 id="a-event-new"><code>event/new</code>: Start a new event (a calendar appointment with no person, such as a council meeting)</h3>
+<p class="path"><code>https://leadershiptracker.app/open/event/new</code></p>
+<p><strong>Opens:</strong> The event form, filled in. Save creates the event and its calendar event.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>title</code></td><td>yes, opens blank</td><td>text</td><td>The event's title.</td></tr>
+<tr><td><code>date</code></td><td>yes, opens blank</td><td><code>YYYY-MM-DD</code></td><td>The day.</td></tr>
+<tr><td><code>time</code></td><td>yes, opens blank</td><td><code>HH:MM</code></td><td>The start time.</td></tr>
+<tr><td><code>minutes</code></td><td>no</td><td>5 to 90</td><td>The length. Default: the unit's default length.</td></tr>
+<tr><td><code>leader</code></td><td>no</td><td><code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code>, <code>anyCounselor</code>, <code>anyBishopric</code>, <code>presidency</code>, <code>none</code></td><td>Who it is for. <code>presidency</code> (or <code>bishopric</code>) means the whole bishopric or presidency; <code>none</code> means no leader. Default: the form's usual default for this phone.</td></tr>
+<tr><td><code>notes</code></td><td>no</td><td>text</td><td>Goes into the calendar event's notes.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Events need a linked calendar. Without one the app says &quot;Events need a linked calendar. Ask whoever manages Settings to link one.&quot; and nothing opens.</li>
+</ul>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/event/new#title=Ward%20Council&amp;date=2027-01-10&amp;time=07:30&amp;minutes=60&amp;leader=presidency</code><br>A ward council for the whole bishopric.</p>
+
+<h3 id="a-interview-recurring-new"><code>interview/recurring/new</code>: Start a new recurring interview</h3>
+<p class="path"><code>https://leadershiptracker.app/open/interview/recurring/new</code></p>
+<p><strong>Opens:</strong> The new recurring interview form, filled in. Save creates it.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>name</code></td><td>yes, opens blank</td><td>name</td><td>The person (member lookup).</td></tr>
+<tr><td><code>type</code></td><td>yes, opens blank</td><td>text</td><td>The interview type (&quot;Annual Stewardship Interview&quot;).</td></tr>
+<tr><td><code>cadence</code></td><td>no</td><td>1 to 24</td><td>Months between interviews, a whole number from 1 to 24. Default: the unit's default cadence.</td></tr>
+<tr><td><code>rotation</code></td><td>no</td><td>one or two of <code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code>, <code>anyCounselor</code>, comma-separated</td><td>One leader (always that leader) or two separated by a comma (alternating). Default: the form's default.</td></tr>
+<tr><td><code>firstDue</code></td><td>no</td><td><code>YYYY-MM</code></td><td>The first due month. Default: this month.</td></tr>
+</tbody>
+</table>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/interview/recurring/new#name=Samuel%20Okafor&amp;type=Annual%20Stewardship%20Interview&amp;cadence=12&amp;rotation=president,firstCounselor&amp;firstDue=2027-03</code><br>A yearly interview alternating between the bishop and the first counselor, first due March 2027.</p>
+
+    <h2 id="g-callings">Callings and other work items</h2>
+<h3 id="a-calling-new"><code>calling/new</code>: Start a new calling or other work item (advancement, baby blessing, baptism, Melchizedek Priesthood ordination)</h3>
+<p class="path"><code>https://leadershiptracker.app/open/calling/new</code></p>
+<p><strong>Opens:</strong> The new-calling screen on that kind, filled in. Save creates it.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>kind</code></td><td>no</td><td><code>calling</code>, <code>advancement</code>, <code>babyBlessing</code>, <code>baptism</code>, <code>melchizedek</code></td><td>Ward units have <code>calling</code>, <code>advancement</code>, <code>babyBlessing</code>, <code>baptism</code>; stake units have <code>calling</code>, <code>melchizedek</code>. A kind the unit doesn't have opens on Calling with a note to pick the type. Default: calling.</td></tr>
+<tr><td><code>name</code></td><td>yes, opens blank</td><td>name</td><td>The person (member lookup).</td></tr>
+<tr><td><code>calling</code></td><td>for <code>kind=calling</code> (the default), opens blank</td><td>text</td><td>The calling title. Calling kind only.</td></tr>
+<tr><td><code>organization</code></td><td>no</td><td>text</td><td>The organization. Calling kind only.</td></tr>
+<tr><td><code>releasing</code></td><td>no</td><td>name</td><td>The previous holder (member lookup). Filling it turns on the release step. Calling kind only.</td></tr>
+<tr><td><code>recommendedBy</code></td><td>no</td><td>name</td><td>Who recommended the person (member lookup). Calling kind only.</td></tr>
+<tr><td><code>requested</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The date requested. Default: today.</td></tr>
+<tr><td><code>from</code></td><td>no</td><td><code>deacon</code>, <code>teacher</code>, <code>elder</code></td><td>The current office. Advancement: <code>deacon</code> or <code>teacher</code>. Melchizedek: <code>elder</code>. Left out: no prior office. An office the kind can't have is left out and named.</td></tr>
+<tr><td><code>to</code></td><td>for <code>advancement</code> and <code>melchizedek</code>, opens blank</td><td><code>deacon</code>, <code>teacher</code>, <code>priest</code>, <code>elder</code>, <code>highPriest</code></td><td>The new office. Advancement: <code>deacon</code>, <code>teacher</code> or <code>priest</code>. Melchizedek: <code>elder</code> or <code>highPriest</code>. An office the kind can't have is left out and named.</td></tr>
+<tr><td><code>parents</code></td><td>no</td><td>text</td><td>Baby blessing: the parents.</td></tr>
+<tr><td><code>baptismDate</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>Baptism: the baptism date.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>If the same person already has an item of that kind in progress (and, for a calling, the same title), a banner offers &quot;Open that one instead&quot;. Saving anyway is allowed.</li>
+</ul>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/calling/new#name=Maria%20Alvarez&amp;calling=Primary%20Teacher&amp;organization=Primary&amp;releasing=Grace%20Whitfield</code><br>Call Maria Alvarez as a Primary teacher, releasing Grace Whitfield.</p>
+<p class="example"><code>https://leadershiptracker.app/open/calling/new#kind=advancement&amp;name=Lucas%20Bennett&amp;from=deacon&amp;to=teacher</code><br>An advancement from deacon to teacher.</p>
+
+<h3 id="a-calling-step"><code>calling/step</code>: Mark one step of a calling or other work item done</h3>
+<p class="path"><code>https://leadershiptracker.app/open/calling/step</code></p>
+<p><strong>Opens:</strong> For <code>interview</code>, and for a <code>release</code> once it is on the Schedule (after the approvals): the Schedule's completion sheet, as <code>complete</code> opens it. For every other step: the calling's page with a confirm sheet (&quot;Mark ... done?&quot;) holding the date, note and the step's own choices; Confirm does exactly what that step's own control does.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>id</code> or <code>name</code></td><td>id</td><td>The calling's <code>id</code> from <code>callings.json</code>. Wins over <code>name</code>.</td></tr>
+<tr><td><code>name</code></td><td><code>id</code> or <code>name</code></td><td>name</td><td>The person, searched among work items in progress. For <code>step=release</code>, it may also be the person being released.</td></tr>
+<tr><td><code>calling</code></td><td>no</td><td>text</td><td>Narrows a <code>name</code> match by calling title.</td></tr>
+<tr><td><code>step</code></td><td>yes</td><td><code>leadership</code>, <code>governmentCertifications</code>, <code>bishop</code>, <code>highCouncil</code>, <code>interview</code>, <code>release</code>, <code>sustaining</code>, <code>settingApart</code>, <code>lcrUpdate</code>, <code>youthProtection</code></td><td>The step (see the table).</td></tr>
+<tr><td><code>status</code></td><td>no</td><td><code>active</code>, <code>notApplicable</code>, <code>completed</code>, <code>notNeeded</code></td><td><code>governmentCertifications</code>: <code>active</code> or <code>notApplicable</code> (under 18). <code>youthProtection</code>: <code>completed</code> or <code>notNeeded</code>. Without it the leader picks in the sheet. Not used for other steps.</td></tr>
+<tr><td><code>outcome</code></td><td>no</td><td><code>accepted</code>, <code>declined</code></td><td><code>interview</code> of a calling: the outcome; the completion sheet then offers only that one.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>When the step happened. Default: a date already on the step, else today (the completion sheet's own defaults for an interview or release).</td></tr>
+<tr><td><code>note</code></td><td>no</td><td>text</td><td>The step note, added after any note already on the step. Not saved for a release completed through the Schedule (named instead).</td></tr>
+<tr><td><code>setApartBy</code></td><td>no</td><td>name</td><td><code>settingApart</code>: who set the person apart (member lookup).</td></tr>
+<tr><td><code>by</code></td><td>no</td><td><code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code></td><td><code>interview</code>, or a <code>release</code> on the Schedule: who conducted it. Not used on the confirm sheet.</td></tr>
+</tbody>
+</table>
+<p class="caption">Steps</p>
+<table>
+<thead><tr><th><code>step</code></th><th>Which items have it</th><th>What opens</th></tr></thead>
+<tbody>
+<tr><td><code>leadership</code></td><td>Calling; advancement; baby blessing (optional); Melchizedek</td><td>Confirm sheet: date, note</td></tr>
+<tr><td><code>governmentCertifications</code></td><td>Calling</td><td>Confirm sheet with <code>status</code> chosen; <code>notApplicable</code> keeps its under-18 confirmation text</td></tr>
+<tr><td><code>bishop</code></td><td>Calling, stake units only</td><td>Confirm sheet: date, note</td></tr>
+<tr><td><code>highCouncil</code></td><td>Calling (stake units only); Melchizedek</td><td>Confirm sheet: date, note</td></tr>
+<tr><td><code>interview</code></td><td>Every kind (optional for a baby blessing)</td><td>The completion sheet (<code>outcome</code>, <code>by</code>, <code>date</code>, <code>note</code>); for an advancement, baby blessing, baptism or Melchizedek ordination whose interview is not on the Schedule, a confirm sheet</td></tr>
+<tr><td><code>release</code></td><td>Calling, when someone is named to release</td><td>On the Schedule (after the approvals): the release completion sheet (<code>by</code>, <code>date</code>). Before that: a confirm sheet that records the planned leader</td></tr>
+<tr><td><code>sustaining</code></td><td>Calling; advancement, baby blessing, baptism</td><td>Confirm sheet: date, note</td></tr>
+<tr><td><code>settingApart</code></td><td>Calling</td><td>Confirm sheet: date, set apart by, note</td></tr>
+<tr><td><code>lcrUpdate</code></td><td>Every kind</td><td>Confirm sheet: date, note</td></tr>
+<tr><td><code>youthProtection</code></td><td>Calling</td><td>Confirm sheet with <code>status</code> chosen</td></tr>
+</tbody>
+</table>
+<ul>
+<li>A step this item doesn't have (a stake-only step in a ward, a release with nobody named to release): &quot;This calling doesn't have a ... step.&quot;</li>
+<li>Already done (or already marked Under 18 or Not needed): says so with the date, and nothing opens.</li>
+<li>An earlier required step isn't done: &quot;This step can't be done yet&quot;, with the calling's status, and the calling opens.</li>
+<li>A finished, declined or archived calling: says so and opens it read-only.</li>
+<li>A step that is optional for this calling can still be completed; the sheet says it is optional.</li>
+</ul>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/calling/step#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&amp;step=lcrUpdate</code><br>Mark LCR Update done today.</p>
+<p class="example"><code>https://leadershiptracker.app/open/calling/step#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&amp;step=governmentCertifications&amp;status=active</code><br>Government certifications are active.</p>
+<p class="example"><code>https://leadershiptracker.app/open/calling/step#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&amp;step=interview&amp;outcome=accepted&amp;by=president&amp;date=2027-01-10</code><br>The bishop extended the calling on January 10 and it was accepted.</p>
+<p class="example"><code>https://leadershiptracker.app/open/calling/step#name=Maria%20Alvarez&amp;calling=Primary%20Teacher&amp;step=settingApart&amp;date=2027-01-17&amp;setApartBy=Thomas%20Reyes</code><br>Record the setting apart.</p>
+
+<h3 id="a-calling-meeting"><code>calling/meeting</code>: Put a calling's sustaining or release (or a work item's agenda item) on a meeting</h3>
+<p class="path"><code>https://leadershiptracker.app/open/calling/meeting</code></p>
+<p><strong>Opens:</strong> The calling's page with its &quot;Add to meeting&quot; picker; the link's meeting is listed first and marked &quot;From the link&quot;. The leader's tap adds it as in the app, including the offer to add a ready release after a sustaining.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>id</code> or <code>name</code></td><td>id</td><td>The calling's <code>id</code> from <code>callings.json</code>.</td></tr>
+<tr><td><code>name</code></td><td><code>id</code> or <code>name</code></td><td>name</td><td>The person, searched among work items in progress. For <code>which=release</code>, it may also be the person being released.</td></tr>
+<tr><td><code>calling</code></td><td>no</td><td>text</td><td>Narrows a <code>name</code> match by calling title.</td></tr>
+<tr><td><code>which</code></td><td>yes</td><td><code>sustaining</code>, <code>release</code></td><td><code>sustaining</code>: the sustaining (for an advancement, baby blessing or baptism, its agenda item). <code>release</code>: the release.</td></tr>
+<tr><td><code>meetingId</code></td><td>no</td><td>id</td><td>The meeting's <code>id</code> from <code>programs.json</code>. Wins over <code>date</code>.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The meeting date.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The meeting's start time, when several share a date.</td></tr>
+<tr><td><code>label</code></td><td>no</td><td>text</td><td>The meeting's label, when several share a date.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Without a meeting, the picker opens with nothing marked.</li>
+<li>A release goes on a meeting only after the person was released in person. A sustaining goes on only once the item is waiting on sustaining. Neither goes on a meeting when it is on a stake report, or when it is already on a meeting. A blocked case says which rule blocked it.</li>
+<li>No meeting on that date: &quot;There's no meeting on ...&quot; with Open Meetings (no Create it here; use <code>meeting/new</code> first). A past or archived meeting can't be changed.</li>
+</ul>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/calling/meeting#name=Maria%20Alvarez&amp;which=sustaining&amp;date=2027-01-17</code><br>Put her sustaining on the January 17 meeting.</p>
+<p class="example"><code>https://leadershiptracker.app/open/calling/meeting#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&amp;which=release&amp;meetingId=e5f7a9b1-c3d5-4e7f-9a1b-3c5d7e9f1a2b</code><br>Put a release on a meeting, both by id.</p>
+
+    <h2 id="g-meetings">Meetings</h2>
+<h3 id="a-meeting-new"><code>meeting/new</code>: Start a new meeting</h3>
+<p class="path"><code>https://leadershiptracker.app/open/meeting/new</code></p>
+<p><strong>Opens:</strong> The new-meeting form, filled in. Create saves it.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>date</code></td><td>yes</td><td><code>YYYY-MM-DD</code></td><td>The meeting date.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The start time.</td></tr>
+<tr><td><code>template</code></td><td>no</td><td>text</td><td>A meeting template's name (<code>meetingTemplates</code> in <code>config.json</code>), matched ignoring capitals and spacing. No match: the unit's default template, with a note. Default: the unit's default template.</td></tr>
+<tr><td><code>label</code></td><td>no</td><td>text</td><td>The meeting's label, over the template's.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>A meeting already on that date gets a banner with &quot;Open it instead&quot;; creating another is allowed (stake conference has several meetings on one day).</li>
+</ul>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/new#date=2027-01-24&amp;time=09:00&amp;template=Sacrament%20Meeting</code><br>A sacrament meeting on January 24, 2027 at 9:00 AM.</p>
+
+<h3 id="a-meeting-speaker"><code>meeting/speaker</code>: Put a speaker in a meeting</h3>
+<p class="path"><code>https://leadershiptracker.app/open/meeting/speaker</code></p>
+<p><strong>Opens:</strong> The meeting with a sheet holding the speaker's fields above the Speakers, Hymns, &amp; Musical Numbers list, the new speaker highlighted in place; the leader can move it up or down. Confirm saves.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>no</td><td>id</td><td>The meeting's <code>id</code> from <code>programs.json</code>. Wins over <code>date</code>.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The meeting date. With neither <code>id</code> nor <code>date</code>, the leader picks from the upcoming meetings.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The meeting's start time, when several meetings share a date (stake conference).</td></tr>
+<tr><td><code>label</code></td><td>no</td><td>text</td><td>The meeting's label (&quot;Adult Session&quot;), when several share a date. Matched word by word.</td></tr>
+<tr><td><code>name</code></td><td>yes</td><td>name</td><td>The speaker (member lookup).</td></tr>
+<tr><td><code>position</code></td><td>no</td><td>1 to 999</td><td>Where in the list (see the table).</td></tr>
+<tr><td><code>topic</code></td><td>no</td><td>text</td><td>The topic.</td></tr>
+<tr><td><code>minutes</code></td><td>no</td><td>1 to 120</td><td>The requested length. Default: the filled slot's length, else 15.</td></tr>
+<tr><td><code>status</code></td><td>no</td><td><code>pending</code>, <code>accepted</code></td><td>Use <code>accepted</code> when the person already said yes. Default: pending.</td></tr>
+<tr><td><code>notes</code></td><td>no</td><td>text</td><td>Confirmation notes; they print in the agenda's Notes column.</td></tr>
+</tbody>
+</table>
+<p class="caption">Where the speaker goes</p>
+<table>
+<thead><tr><th>What is at <code>position</code> now</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>An empty speaker slot (a speaker with no name, as templates create)</td><td>Fills it, keeping the slot's own values (such as a template's topic and length) unless the link gives its own.</td></tr>
+<tr><td>A speaker with a name (declined speakers included)</td><td>Inserts the new speaker there and moves everyone after down one. The sheet also offers Replace them (the app's Replace flow, which keeps the outgoing speaker searchable, with an optional final note).</td></tr>
+<tr><td>A hymn, musical number or other item</td><td>Inserts the new item before it.</td></tr>
+<tr><td>Past the end of the list</td><td>Adds it at the end.</td></tr>
+<tr><td>No <code>position</code> given</td><td>Fills the first empty speaker slot (a speaker with no name, as templates create), or adds it at the end when there is none.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>A declined speaker's slot is not empty: a link at that position inserts before them, and the sheet offers Replace them, which is how a declined speaker is replaced.</li>
+<li>If the person is already speaking in this meeting, the sheet says so (it doesn't block).</li>
+</ul>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/speaker#date=2027-01-10&amp;position=2&amp;name=Anna%20Price&amp;topic=Gratitude&amp;minutes=10&amp;status=accepted</code><br>Anna Price speaks second on gratitude, 10 minutes, already accepted.</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/speaker#id=e5f7a9b1-c3d5-4e7f-9a1b-3c5d7e9f1a2b&amp;name=Samuel%20Okafor</code><br>Fill the first empty speaker slot.</p>
+
+<h3 id="a-meeting-speaker-edit"><code>meeting/speaker-edit</code>: Change a speaker's topic, length or notes</h3>
+<p class="path"><code>https://leadershiptracker.app/open/meeting/speaker-edit</code></p>
+<p><strong>Opens:</strong> The meeting with a confirm sheet listing each change as before and after. Confirm saves it as the speaker window does.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>no</td><td>id</td><td>The meeting's <code>id</code> from <code>programs.json</code>. Wins over <code>date</code>.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The meeting date. With neither <code>id</code> nor <code>date</code>, the leader picks from the upcoming meetings.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The meeting's start time, when several meetings share a date (stake conference).</td></tr>
+<tr><td><code>label</code></td><td>no</td><td>text</td><td>The meeting's label (&quot;Adult Session&quot;), when several share a date. Matched word by word.</td></tr>
+<tr><td><code>position</code></td><td><code>position</code> or <code>name</code></td><td>1 to 999</td><td>The speaker's position. Wins over <code>name</code>; the item there must be a speaker.</td></tr>
+<tr><td><code>name</code></td><td><code>position</code> or <code>name</code></td><td>name</td><td>The speaker, searched among this meeting's speakers.</td></tr>
+<tr><td><code>topic</code></td><td>no</td><td>text</td><td>The new topic.</td></tr>
+<tr><td><code>minutes</code></td><td>no</td><td>1 to 120</td><td>The new requested length.</td></tr>
+<tr><td><code>notes</code></td><td>no</td><td>text</td><td>The new confirmation notes.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Give at least one of <code>topic</code>, <code>minutes</code>, <code>notes</code>. Status changes use <code>meeting/status</code>; a different person uses <code>meeting/speaker</code> and its Replace choice.</li>
+<li>No speaker at that position, nobody by that name, or several speakers matching the name: says so (use the position).</li>
+</ul>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/speaker-edit#date=2027-01-10&amp;name=Samuel%20Okafor&amp;topic=Faith%20in%20Jesus%20Christ&amp;minutes=12</code><br>Change his topic and length.</p>
+
+<h3 id="a-meeting-music"><code>meeting/music</code>: Add an intermediate hymn or a musical number, or set the prelude</h3>
+<p class="path"><code>https://leadershiptracker.app/open/meeting/music</code></p>
+<p><strong>Opens:</strong> Hymn and musical number: the meeting with a sheet holding the item's fields above the list, the item highlighted in place (as for a speaker). Prelude: a confirm sheet listing the prelude's changes as before and after (a meeting has one prelude, above the opening hymn and not in the list). Confirm saves.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>no</td><td>id</td><td>The meeting's <code>id</code> from <code>programs.json</code>. Wins over <code>date</code>.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The meeting date. With neither <code>id</code> nor <code>date</code>, the leader picks from the upcoming meetings.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The meeting's start time, when several meetings share a date (stake conference).</td></tr>
+<tr><td><code>label</code></td><td>no</td><td>text</td><td>The meeting's label (&quot;Adult Session&quot;), when several share a date. Matched word by word.</td></tr>
+<tr><td><code>type</code></td><td>yes</td><td><code>hymn</code>, <code>musicalNumber</code>, <code>prelude</code></td><td>What to add or set.</td></tr>
+<tr><td><code>position</code></td><td>no</td><td>1 to 999</td><td>Hymn and musical number: where in the list (see the table). Not used for the prelude.</td></tr>
+<tr><td><code>number</code></td><td>for <code>hymn</code>: <code>number</code> or <code>title</code></td><td>1 to 9999</td><td>Hymn: its number, looked up in the hymn list for the title. A number not in the list is kept (with <code>title</code> if given), with a note.</td></tr>
+<tr><td><code>title</code></td><td>for <code>musicalNumber</code> and <code>prelude</code>; for <code>hymn</code> when there is no <code>number</code></td><td>text</td><td>Musical number or prelude: its title. Hymn: alone, looked up in the hymn list for its number (capitals ignored, curly and straight apostrophes alike, spaces collapsed); a title the list doesn't know changes nothing and says why, since the agenda prints a hymn only with its number.</td></tr>
+<tr><td><code>performer</code></td><td>no</td><td>text</td><td>Musical number or prelude: the performer.</td></tr>
+<tr><td><code>accompanist</code></td><td>no</td><td>text</td><td>Musical number or prelude: the accompanist.</td></tr>
+<tr><td><code>musicLeader</code></td><td>no</td><td>text</td><td>Musical number or prelude: the music leader.</td></tr>
+<tr><td><code>notes</code></td><td>no</td><td>text</td><td>Notes.</td></tr>
+</tbody>
+</table>
+<p class="caption">Where the hymn or musical number goes</p>
+<table>
+<thead><tr><th>What is at <code>position</code> now</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>An empty item of the same type (a hymn with no number or title; a musical number with no title or performer)</td><td>Fills it, keeping the slot's own values (such as a template's topic and length) unless the link gives its own.</td></tr>
+<tr><td>Any other item</td><td>Inserts the new item before it.</td></tr>
+<tr><td>Past the end of the list</td><td>Adds it at the end.</td></tr>
+<tr><td>No <code>position</code> given</td><td>Fills the first empty item of the same type (a hymn with no number or title; a musical number with no title or performer), or adds it at the end when there is none.</td></tr>
+</tbody>
+</table>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/music#date=2027-01-10&amp;type=hymn&amp;number=19</code><br>Fill the first empty intermediate hymn with hymn 19.</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/music#date=2027-01-10&amp;type=musicalNumber&amp;position=3&amp;title=I%20Am%20a%20Child%20of%20God&amp;performer=Primary%20children</code><br>A musical number third in the list.</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/music#date=2027-01-10&amp;type=prelude&amp;title=Hymn%20medley&amp;performer=Emily%20Carter</code><br>Set the prelude.</p>
+
+<h3 id="a-meeting-move"><code>meeting/move</code>: Move an item in the Speakers, Hymns, &amp; Musical Numbers list</h3>
+<p class="path"><code>https://leadershiptracker.app/open/meeting/move</code></p>
+<p><strong>Opens:</strong> The meeting with a confirm sheet showing the position change and the list after the move, the item highlighted. Confirm does what dragging the item does.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>no</td><td>id</td><td>The meeting's <code>id</code> from <code>programs.json</code>. Wins over <code>date</code>.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The meeting date. With neither <code>id</code> nor <code>date</code>, the leader picks from the upcoming meetings.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The meeting's start time, when several meetings share a date (stake conference).</td></tr>
+<tr><td><code>label</code></td><td>no</td><td>text</td><td>The meeting's label (&quot;Adult Session&quot;), when several share a date. Matched word by word.</td></tr>
+<tr><td><code>from</code></td><td><code>from</code> or <code>name</code></td><td>1 to 999</td><td>The item's position now. Wins over <code>name</code>.</td></tr>
+<tr><td><code>name</code></td><td><code>from</code> or <code>name</code></td><td>name</td><td>A speaker's name, or a musical number's performer, in this meeting.</td></tr>
+<tr><td><code>to</code></td><td>yes</td><td>1 to 999</td><td>The new position. Past the end moves the item to the end.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Already in that position, nothing at <code>from</code>, nobody by that name, or several items matching the name: says so (use <code>from</code> when a name matches several).</li>
+</ul>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/move#date=2027-01-10&amp;name=Samuel%20Okafor&amp;to=2</code><br>Move him to second.</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/move#id=e5f7a9b1-c3d5-4e7f-9a1b-3c5d7e9f1a2b&amp;from=4&amp;to=1</code><br>Move the fourth item to the top.</p>
+
+<h3 id="a-meeting-status"><code>meeting/status</code>: Record that a speaker or prayer giver accepted, declined, or is pending again</h3>
+<p class="path"><code>https://leadershiptracker.app/open/meeting/status</code></p>
+<p><strong>Opens:</strong> <code>declined</code>: the app's decline sheet with the reason filled in (Cancel there changes nothing). <code>accepted</code> or <code>pending</code>: a confirm sheet. Moving off declined clears the old decline reason, as in the app.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>no</td><td>id</td><td>The meeting's <code>id</code> from <code>programs.json</code>. Wins over <code>date</code>.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The meeting date. With neither <code>id</code> nor <code>date</code>, the leader picks from the upcoming meetings.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The meeting's start time, when several meetings share a date (stake conference).</td></tr>
+<tr><td><code>label</code></td><td>no</td><td>text</td><td>The meeting's label (&quot;Adult Session&quot;), when several share a date. Matched word by word.</td></tr>
+<tr><td><code>name</code></td><td><code>name</code> or <code>role</code></td><td>name</td><td>A speaker or prayer giver in this meeting.</td></tr>
+<tr><td><code>role</code></td><td><code>name</code> or <code>role</code></td><td><code>opening</code>, <code>closing</code></td><td>A prayer, by which one. Wins over <code>name</code>.</td></tr>
+<tr><td><code>status</code></td><td>yes</td><td><code>accepted</code>, <code>declined</code>, <code>pending</code></td><td>The new status.</td></tr>
+<tr><td><code>reason</code></td><td>no</td><td>text</td><td><code>declined</code>: why. Private; it never prints.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Someone who both speaks and prays in the meeting: the leader picks which.</li>
+<li>Two different people matching the name: asks for the full name.</li>
+<li>Already that status, nobody by that name, or nobody giving that prayer: says so.</li>
+</ul>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/status#date=2027-01-10&amp;name=Samuel%20Okafor&amp;status=accepted</code><br>He accepted.</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/status#date=2027-01-10&amp;role=closing&amp;status=declined&amp;reason=Out%20of%20town</code><br>The closing prayer declined.</p>
+
+<h3 id="a-meeting-prayer"><code>meeting/prayer</code>: Set the opening or closing prayer</h3>
+<p class="path"><code>https://leadershiptracker.app/open/meeting/prayer</code></p>
+<p><strong>Opens:</strong> No one giving it yet: a confirm sheet that sets it. Someone giving it: the app's Replace sheet with the new person filled in (the outgoing person stays searchable, with an optional final note). Confirm saves.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>no</td><td>id</td><td>The meeting's <code>id</code> from <code>programs.json</code>. Wins over <code>date</code>.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The meeting date. With neither <code>id</code> nor <code>date</code>, the leader picks from the upcoming meetings.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The meeting's start time, when several meetings share a date (stake conference).</td></tr>
+<tr><td><code>label</code></td><td>no</td><td>text</td><td>The meeting's label (&quot;Adult Session&quot;), when several share a date. Matched word by word.</td></tr>
+<tr><td><code>which</code></td><td>yes</td><td><code>opening</code>, <code>closing</code></td><td>Which prayer (<code>invocation</code> and <code>benediction</code> in <code>programs.json</code>).</td></tr>
+<tr><td><code>name</code></td><td>yes</td><td>name</td><td>Who gives it (member lookup).</td></tr>
+<tr><td><code>status</code></td><td>no</td><td><code>pending</code>, <code>accepted</code></td><td>Use <code>accepted</code> when the person already said yes. Default: pending.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>The same person already giving that prayer: says so.</li>
+</ul>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/prayer#date=2027-01-10&amp;which=closing&amp;name=Ruth%20Delgado&amp;status=accepted</code><br>Ruth Delgado gives the closing prayer and has accepted.</p>
+
+<h3 id="a-meeting-hymn"><code>meeting/hymn</code>: Set the opening, sacrament or closing hymn</h3>
+<p class="path"><code>https://leadershiptracker.app/open/meeting/hymn</code></p>
+<p><strong>Opens:</strong> The meeting with a confirm sheet, before and after when a hymn is already set. Confirm saves.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>no</td><td>id</td><td>The meeting's <code>id</code> from <code>programs.json</code>. Wins over <code>date</code>.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The meeting date. With neither <code>id</code> nor <code>date</code>, the leader picks from the upcoming meetings.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The meeting's start time, when several meetings share a date (stake conference).</td></tr>
+<tr><td><code>label</code></td><td>no</td><td>text</td><td>The meeting's label (&quot;Adult Session&quot;), when several share a date. Matched word by word.</td></tr>
+<tr><td><code>which</code></td><td>yes</td><td><code>opening</code>, <code>sacrament</code>, <code>closing</code></td><td>Which hymn. A meeting with no sacrament hymn (stake meetings) says so for <code>sacrament</code>.</td></tr>
+<tr><td><code>number</code></td><td><code>number</code> or <code>title</code></td><td>1 to 9999</td><td>The hymn number, looked up in the hymn list for its title. A number not in the list is kept (with <code>title</code> if given), with a note.</td></tr>
+<tr><td><code>title</code></td><td><code>number</code> or <code>title</code></td><td>text</td><td>Alone: looked up in the hymn list for its number (capitals ignored, curly and straight apostrophes alike, spaces collapsed); a title the list doesn't know changes nothing and says why. With a number that isn't in the list: its title.</td></tr>
+</tbody>
+</table>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/hymn#date=2027-01-10&amp;which=closing&amp;number=2</code><br>Closing hymn 2.</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/hymn#date=2027-01-10&amp;which=opening&amp;title=Come%2C%20Come%2C%20Ye%20Saints</code><br>Opening hymn by title.</p>
+
+<h3 id="a-meeting-details"><code>meeting/details</code>: Change the meeting's information: presiding, conducting, music, visitors, start time, label</h3>
+<p class="path"><code>https://leadershiptracker.app/open/meeting/details</code></p>
+<p><strong>Opens:</strong> The meeting with a confirm sheet listing each change as before and after. Confirm saves.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>no</td><td>id</td><td>The meeting's <code>id</code> from <code>programs.json</code>. Wins over <code>date</code>.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The meeting date. With neither <code>id</code> nor <code>date</code>, the leader picks from the upcoming meetings.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The meeting's start time, when several meetings share a date (stake conference).</td></tr>
+<tr><td><code>label</code></td><td>no</td><td>text</td><td>The meeting's label (&quot;Adult Session&quot;), when several share a date. Matched word by word.</td></tr>
+<tr><td><code>presiding</code></td><td>no</td><td>text</td><td>Who presides.</td></tr>
+<tr><td><code>conducting</code></td><td>no</td><td>text</td><td>Who conducts.</td></tr>
+<tr><td><code>organist</code></td><td>no</td><td>text</td><td>The organist.</td></tr>
+<tr><td><code>musicLeader</code></td><td>no</td><td>text</td><td>The music leader.</td></tr>
+<tr><td><code>visiting</code></td><td>no</td><td>text</td><td>Visiting authorities.</td></tr>
+<tr><td><code>newTime</code></td><td>no</td><td><code>HH:MM</code></td><td>The new start time. Named <code>newTime</code> because <code>time</code> picks the meeting.</td></tr>
+<tr><td><code>newLabel</code></td><td>no</td><td>text</td><td>The new label. A blank one is never written.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Give at least one change; without one the sheet says the link didn't say what to change.</li>
+</ul>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/details#date=2027-01-10&amp;conducting=Brother%20Reyes&amp;organist=Emily%20Carter</code><br>Set who conducts and the organist.</p>
+
+<h3 id="a-meeting-business"><code>meeting/business</code>: Add a business item or announcement to a meeting</h3>
+<p class="path"><code>https://leadershiptracker.app/open/meeting/business</code></p>
+<p><strong>Opens:</strong> The meeting with a confirm sheet showing a short summary of the item. Confirm adds it, as the agenda's &quot;+ Add item&quot; does.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>no</td><td>id</td><td>The meeting's <code>id</code> from <code>programs.json</code>. Wins over <code>date</code>.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The meeting date. With neither <code>id</code> nor <code>date</code>, the leader picks from the upcoming meetings.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The meeting's start time, when several meetings share a date (stake conference).</td></tr>
+<tr><td><code>label</code></td><td>no</td><td>text</td><td>The meeting's label (&quot;Adult Session&quot;), when several share a date. Matched word by word.</td></tr>
+<tr><td><code>type</code></td><td>yes</td><td><code>announcement</code>, <code>businessNote</code>, <code>release</code>, <code>sustaining</code>, <code>baptism</code>, <code>babyBlessing</code>, <code>advancement</code>, <code>stakeBusiness</code></td><td>The kind of item (see the table). Only the types the unit's agenda has.</td></tr>
+<tr><td><code>title</code></td><td>no</td><td>text</td><td><code>announcement</code>, <code>businessNote</code>, <code>stakeBusiness</code>: the title.</td></tr>
+<tr><td><code>text</code></td><td>no</td><td>text</td><td><code>announcement</code>, <code>businessNote</code>, <code>stakeBusiness</code>: the text.</td></tr>
+<tr><td><code>name</code></td><td>no</td><td>name</td><td><code>release</code> (the person being released), <code>sustaining</code>, <code>baptism</code>, <code>advancement</code>: the person.</td></tr>
+<tr><td><code>calling</code></td><td>no</td><td>text</td><td><code>release</code>, <code>sustaining</code>: the calling title. Also narrows the match to a calling in progress.</td></tr>
+<tr><td><code>organization</code></td><td>no</td><td>text</td><td><code>release</code>, <code>sustaining</code>: the organization.</td></tr>
+<tr><td><code>thanks</code></td><td>no</td><td><code>yes</code>, <code>no</code></td><td><code>release</code>: release with a vote of thanks. Default: yes.</td></tr>
+<tr><td><code>child</code></td><td>no</td><td>name</td><td><code>babyBlessing</code>: the child.</td></tr>
+<tr><td><code>parents</code></td><td>no</td><td>text</td><td><code>babyBlessing</code>: the parents.</td></tr>
+<tr><td><code>from</code></td><td>no</td><td><code>deacon</code>, <code>teacher</code>, <code>priest</code></td><td><code>advancement</code>: the current office. Left out: no prior office.</td></tr>
+<tr><td><code>to</code></td><td>no</td><td><code>deacon</code>, <code>teacher</code>, <code>priest</code></td><td><code>advancement</code>: the new office.</td></tr>
+</tbody>
+</table>
+<p class="caption">Business types</p>
+<table>
+<thead><tr><th><code>type</code></th><th>Fields (required in bold)</th><th>Units</th><th>Stored in <code>programs.json</code> under</th></tr></thead>
+<tbody>
+<tr><td><code>announcement</code></td><td><code>title</code> or <code>text</code> (at least one), both allowed</td><td>Ward and stake</td><td><code>meetingBusiness.announcements</code></td></tr>
+<tr><td><code>businessNote</code></td><td><code>title</code> or <code>text</code> (at least one), both allowed</td><td>Ward and stake</td><td><code>meetingBusiness.businessNotes</code></td></tr>
+<tr><td><code>stakeBusiness</code></td><td><code>title</code> or <code>text</code> (at least one), both allowed</td><td>Stake</td><td><code>meetingBusiness.stakeBusiness</code></td></tr>
+<tr><td><code>release</code></td><td><strong><code>name</code></strong>, <code>calling</code>, <code>organization</code>, <code>thanks</code></td><td>Ward and stake</td><td><code>meetingBusiness.releases</code></td></tr>
+<tr><td><code>sustaining</code></td><td><strong><code>name</code></strong>, <code>calling</code>, <code>organization</code></td><td>Ward and stake</td><td><code>meetingBusiness.sustainings</code></td></tr>
+<tr><td><code>baptism</code></td><td><strong><code>name</code></strong></td><td>Ward</td><td><code>meetingBusiness.baptisms</code></td></tr>
+<tr><td><code>babyBlessing</code></td><td><strong><code>child</code></strong>, <code>parents</code></td><td>Ward</td><td><code>meetingBusiness.babyBlessings</code></td></tr>
+<tr><td><code>advancement</code></td><td><strong><code>name</code></strong>, <code>from</code>, <code>to</code></td><td>Ward</td><td><code>meetingBusiness.youngMenAdvancements</code></td></tr>
+</tbody>
+</table>
+<ul>
+<li>A required field left out makes the link incomplete (for the three text types, <code>title</code> and <code>text</code> both left out).</li>
+<li>A type the unit's agenda doesn't have (stake business in a ward; baptisms, baby blessings and advancements in a stake) says so. An advancement to <code>elder</code> or <code>highPriest</code> (or from <code>elder</code>) says Melchizedek Priesthood ordinations go on the stake report.</li>
+<li>A <code>release</code>, <code>sustaining</code>, <code>baptism</code>, <code>babyBlessing</code> or <code>advancement</code> that matches a work item in progress (by <code>name</code>, or <code>child</code>; for a release, the person being released; <code>calling</code> narrows a release or sustaining) is linked to that work item and filled in from it, so the link's other fields are not used. The calling rules apply: a release only after the person was released in person, a sustaining only while the item is waiting on sustaining, never when it is on a stake report.</li>
+<li>Already on another meeting's agenda: &quot;... is already on the &lt;date&gt; agenda&quot;, with Open that meeting. Already on this one: says so. Several work items matching: asks for the full name.</li>
+<li>No work item matching: a plain item from the link's fields.</li>
+</ul>
+<p class="caption">Examples</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/business#date=2027-01-10&amp;type=announcement&amp;title=Ward%20temple%20night&amp;text=Thursday%20at%207%20PM</code><br>An announcement.</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/business#date=2027-01-17&amp;type=sustaining&amp;name=Maria%20Alvarez&amp;calling=Primary%20Teacher</code><br>A sustaining, linked to her calling in progress.</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/business#date=2027-01-17&amp;type=release&amp;name=Grace%20Whitfield&amp;calling=Primary%20Teacher&amp;thanks=yes</code><br>A release with a vote of thanks.</p>
+
+<h3 id="a-meeting-agenda"><code>meeting/agenda</code>: Print or share a meeting's agenda</h3>
+<p class="path"><code>https://leadershiptracker.app/open/meeting/agenda</code></p>
+<p><strong>Opens:</strong> The agenda's Open, Print, Share and Download dialog. Works on past meetings too, since printing saves nothing.</p>
+<table>
+<thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>no</td><td>id</td><td>The meeting's <code>id</code> from <code>programs.json</code>. Wins over <code>date</code>.</td></tr>
+<tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The meeting date. With neither <code>id</code> nor <code>date</code>, the leader picks from the upcoming meetings.</td></tr>
+<tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The meeting's start time, when several meetings share a date (stake conference).</td></tr>
+<tr><td><code>label</code></td><td>no</td><td>text</td><td>The meeting's label (&quot;Adult Session&quot;), when several share a date. Matched word by word.</td></tr>
+<tr><td><code>speakerTimes</code></td><td>no</td><td><code>yes</code>, <code>no</code></td><td>Whether to show each speaker's length. Applies to this print only and doesn't change the phone's remembered choice. Default: this phone's last choice.</td></tr>
+</tbody>
+</table>
+<p class="caption">Example</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting/agenda#date=2027-01-10&amp;speakerTimes=yes</code><br>Print the agenda with speaker lengths.</p>
+
+    <h2 id="more">More</h2>
+    <ul>
+        <li><a href="https://leadershiptracker.app/ai">Field guide to the data files</a></li>
+        <li><a href="https://leadershiptracker.app/ai/setup">Connecting an AI to Google Drive</a></li>
+        <li><a href="https://leadershiptracker.app/links.json">This reference as JSON</a></li>
+        <li><a href="https://leadershiptracker.app/llms.txt">llms.txt</a></li>
+        <li><a href="https://leadershiptracker.app/privacy.html">Privacy policy</a></li>
+    </ul>
+</body>
+</html>

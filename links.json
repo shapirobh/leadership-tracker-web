@@ -1,0 +1,2656 @@
+{
+  "name": "Leadership Tracker app links",
+  "version": 1,
+  "minAppVersion": "0.2.24",
+  "updated": "2026-12-29",
+  "base": "https://leadershiptracker.app/open/",
+  "reference": "https://leadershiptracker.app/links/",
+  "fieldGuide": "https://leadershiptracker.app/ai",
+  "aiSetup": "https://leadershiptracker.app/ai/setup",
+  "conventions": "Text in backticks is literal. A parameter's \"required\" is true when the action needs it. \"requiredWhen\" names a condition or alternatives (\"`id` or `name`\": give one). \"ifMissing\": \"linkIncomplete\" means the app opens nothing and says the link isn't complete; \"opensBlank\" means the screen opens with the field empty and names it; \"refused\" means the app explains and opens nothing.",
+  "rules": {
+    "format": {
+      "pattern": "https://leadershiptracker.app/open/<action>#<param>=<value>&<param>=<value>",
+      "address": "Always `https` and the host `leadershiptracker.app` exactly (no `www`). The action is the path after `/open/`, written in lower case exactly as listed. The app ignores capitals and a trailing slash in the action.",
+      "parameters": "Parameters go after the `#`, as `name=value` pairs joined by `&`. Browsers never send the `#` part to the web server, so the names in a link stay on the phone.",
+      "queryPart": "A `?` part (before the `#`) is read too, because an AI sometimes writes one by mistake. Write parameters after the `#`. For a parameter in both parts, the `#` part wins.",
+      "parameterNames": "Parameter names are not case-sensitive (`setApartBy` and `setapartby` are the same parameter), but write them as listed. If a parameter appears twice, the first one counts.",
+      "encoding": "URL-encode every value, as `encodeURIComponent` does: a space is `%20`, a new line is `%0A`, `&` is `%26`, `#` is `%23`, `%` is `%25`. A `+` is a literal plus sign, never a space. A value whose percent-encoding is broken (a stray `%`) is left out; if that value is the link's `id`, the whole link is incomplete.",
+      "keywords": "Keywords (`accepted`, `firstCounselor`, `opening` and so on) are English whatever language the app is set to, and are matched ignoring capitals. Names, titles, reasons and notes are free text in any language.",
+      "blankValues": "A blank value (`name=`) gives nothing; leave the parameter out instead.",
+      "unknownParameters": "Parameters an action does not use are ignored.",
+      "version": "`v` is an optional format version. Only `1` exists, and the app does not read it, so it can be left out.",
+      "oneChangePerLink": "Each link does one action. To make several changes, give several links.",
+      "customScheme": "The app also accepts `com.bshapiro.leadershiptracker://open/<action>#...` with the same parameters. It exists for the web fallback page; always give leaders the https form.",
+      "fallbackPage": "When a link opens in a browser instead of the app (the app is not installed, or an AI app opened the link in its own browser), leadershiptracker.app shows a page with an \"Open in Leadership Tracker\" button that hands the same link to the app, plus store links.",
+      "unknownAction": "An action this copy of the app does not know shows \"Update needed: This link needs a newer version of Leadership Tracker\" with a store link."
+    },
+    "minAppVersion": "App links need Leadership Tracker 0.2.24 or later. An older app opens normally and ignores the link.",
+    "buildingTime": "Every date and time in a link is building time: the wall-clock time where the unit meets, in the unit's time zone (`unitTimeZone` in `config.json`, an IANA name such as `America/Denver`). Write the time a leader would read on a clock in the meetinghouse, whatever time zone you or the leader's phone are in. Never convert to UTC and never add an offset. If `unitTimeZone` is blank (or names a zone the phone doesn't know), the app reads the link in the time zone of the phone that opens it. Work out \"today\" and \"next Sunday\" in the unit's time zone too.",
+    "nothingSavesOnOpen": "Opening a link never saves anything. The app opens with the change filled in, and nothing changes until the leader taps Save, Confirm, Create, Complete or Add in the app. Every screen a link fills in says \"Opened from a link. Check the details before saving.\" A link that changes something first fetches the latest data from Google Drive (for up to 8 seconds; offline, it uses the data on the phone and says so), so the leader sees what other leaders saved since you read the files. Tell the leader what each link will do, and that they confirm it in the app.",
+    "cannotDo": [
+      "delete or archive anything (a record, a speaker, a business item, a meeting), or Undo",
+      "change Settings (interview times, meeting templates, the calendar, the unit's time zone, message templates, and so on)",
+      "sign in, link a Google Drive folder, or import or edit the member list",
+      "generate the stake release and sustaining report",
+      "change who an item is for (the person's name on an interview or calling)",
+      "change a recurring interview's type, cadence or rotation after it is created (`edit` changes only the next appointment's leader)",
+      "send a text or email (`ask` and `reminder` open the message; the leader taps Text or Email, and the phone's own app sends it)",
+      "mark an event complete or clear an event's time"
+    ],
+    "cannotDoAdvice": "If the leader asks for one of these, tell them to do it in the app.",
+    "finding": {
+      "idWins": "A link that acts on something that already exists finds it by `id` when the link has one; an `id` always wins over a `name`. Use the record's `id` field from `interviews.json`, `callings.json` or `programs.json` exactly as written. Prefer the `id` whenever you have read it from the files.",
+      "callingIds": "A calling's interview and release are steps of the calling, not records of their own: use the calling's `id` with `step=interview` or `step=release`. Without `step`, when both are waiting, the app asks which.",
+      "recurringDue": "A recurring interview has a next appointment in every cycle. Add `due=YYYY-MM`, the `dueDate` of its earliest pending slot (the slot with `status` `pending` and the lowest `slotIndex`). If the link's `due` no longer matches (someone completed that cycle since you read the file), the app refuses rather than act on the next cycle. `complete` requires it; every other action is safer with it.",
+      "names": "Without an `id`, the app matches `name`. Names are compared ignoring capitals, accents and punctuation, and one leading title word is dropped from the link's name when more words follow it (Brother, Sister, Bro., Sis., Elder, President, Bishop, and the same titles in Spanish, Portuguese and French). Two names match when every word of one is in the other, in either direction: \"Jensen\" matches \"Daniel R. Jensen\", and \"Daniel Robert Jensen\" matches \"Daniel Jensen\", but \"Mary Jo Abbott\" does not match \"Mary Ellen Abbott\". A name is compared with the item's name and with the member it is linked to.",
+      "searchScope": "Only the items an action applies to are searched (for example, `complete` searches unfinished appointments). For a calling's release, the name is the person being released.",
+      "narrowing": "`reason` narrows a Schedule match (every word must match the one-time interview's reason, the recurring interview's type, or the calling's title). `calling` narrows a calling match by its title. `step` picks a calling's interview or release.",
+      "oneMatch": "One match: the action's screen opens. It names the person and the item first, so the leader can see a wrong match before saving.",
+      "severalOrNone": "Several matches, or none: a \"Which one?\" list opens, with the link's name already in its search box and the items the action applies to below it. The leader taps the right one and the rest of the link carries over. With no match the list says so (\"Nobody named ... matched\") and shows everything the action applies to. The app never guesses.",
+      "events": "An event has no person, so a name never finds one. Reach an event only by its `id`.",
+      "notFound": "An `id` that is not in the files, or belongs to a deleted record, shows \"Not found: This item no longer exists, or belongs to a different unit.\"",
+      "archived": "An archived record cannot be changed by a link: \"This is archived, so a link can't change it\", with a button to open it read-only.",
+      "newNames": "Links that create something, or set a person on an existing item (`interview/new`, `interview/recurring/new`, `calling/new`, `meeting/speaker`, `meeting/prayer`, and `releasing`, `recommendedBy` and `setApartBy`), match the name against the unit's member list. One member matches: linked to that member. Several match: the leader picks one (sheets with no picker save the name as written, without a member link, and say so). None: the name is kept as written, like any name typed by hand.",
+      "searchedAmong": [
+        {
+          "action": "book",
+          "searches": "People waiting for a date, and booked appointments that aren't finished (recurring interviews due in a future month included)"
+        },
+        {
+          "action": "complete",
+          "searches": "Unfinished appointments"
+        },
+        {
+          "action": "ask",
+          "searches": "People waiting for a date"
+        },
+        {
+          "action": "clear",
+          "searches": "Booked one-time and recurring interviews, and booked calling interviews and releases"
+        },
+        {
+          "action": "reminder",
+          "searches": "Booked appointments"
+        },
+        {
+          "action": "edit",
+          "searches": "Unfinished one-time and recurring interviews and calling interviews and releases; with a calling field, callings in progress"
+        },
+        {
+          "action": "calling/step, calling/meeting",
+          "searches": "Work items in progress (for a release, only those with someone to release)"
+        },
+        {
+          "action": "meeting/status",
+          "searches": "That meeting's speakers and prayer givers"
+        },
+        {
+          "action": "meeting/move",
+          "searches": "That meeting's speakers and musical numbers' performers"
+        },
+        {
+          "action": "meeting/speaker-edit",
+          "searches": "That meeting's speakers"
+        }
+      ]
+    },
+    "meetingSelection": {
+      "parameters": "Meeting links pick the meeting with `id` (the meeting's `id` in `programs.json`), or `date`, narrowed by `time` (the meeting's start time, exactly) and `label` (matched word by word, ignoring capitals and accents, as names are). An `id` wins; an `id` that is not found shows \"Not found\" and never falls back to the date. `calling/meeting` names the meeting `meetingId`, because its `id` is the calling's.",
+      "oneMatch": "One meeting matches: it opens.",
+      "several": "Several match, or no meeting is given: a \"Which meeting?\" list, with the matching meetings first and then the other upcoming ones. (`open/meeting` lists only the matching meetings; `calling/meeting` puts them first in its own picker.)",
+      "noneOnDate": "No meeting on that date: \"There's no meeting on <date>\" with Open Meetings and, for today or a later date, Create it. Create it opens the new-meeting form with that date (and time and label) filled in; once the leader taps Create, the original link runs again on the new meeting. (`open/meeting` and `calling/meeting` offer only Open Meetings.)",
+      "readOnly": "A meeting dated before today, or an archived one, opens read-only and a change link says it can't be changed. Its agenda can still be printed (`meeting/agenda`).",
+      "positions": "A position is a place in the meeting's Speakers, Hymns, & Musical Numbers list (the items between the sacrament and the closing hymn), counting from 1. Every item counts: speakers (empty speaker slots and declined speakers included), intermediate hymns, musical numbers and other segments. It is the item's place in the meeting's `middleItems` list as stored, which is the order on screen; it is not the `order` field, which can have gaps. The prelude and the prayers are not in the list.",
+      "editorDraft": "Every meeting change opens in the meeting's editor and is saved the way the app saves the same change made by hand, after the leader taps Confirm. If the meeting changed since you read the file, the sheet shows it as it is now."
+    },
+    "whenSomethingIsWrong": {
+      "incomplete": "A link missing a value it can't do without (marked \"yes\" under Required), or whose `id` is damaged, shows \"Link incomplete: This link isn't complete, so there's nothing to open.\"",
+      "opensBlank": "A link missing a value a form can be opened without (marked \"yes, opens blank\") opens the form with that field empty and says \"The link left out: ...\".",
+      "notUnderstood": "A value the app can't read (a bad date, a keyword not in the list, a number out of range, a value that does not apply to the item found) is left out and named on screen (\"Part of the link wasn't understood ...\"). The rest of the link still works.",
+      "finishFirst": "If the leader has an unsaved form open, the app shows \"Finish what you're working on\" and does nothing else. The leader saves or closes the form and taps the link again.",
+      "offline": "If the latest data couldn't be fetched, the screen says \"The latest data couldn't be fetched, so this uses what's on this device.\"",
+      "deviceOnly": "Links work the same in device-only mode (no Google Drive), without the fetch. An AI can't read a device-only unit's data, so links there come from the leader's own words."
+    },
+    "values": {
+      "id": "A record's `id` from the data files, exactly as written (most are uuids such as `3b7e2c91-5d4a-4f08-9c6e-1a2b3c4d5e6f`).",
+      "name": "A person's name, matched as described under finding.",
+      "text": "Free text in any language. URL-encode it.",
+      "date": "`YYYY-MM-DD`, a real calendar date (`2027-01-10`). Building time.",
+      "month": "`YYYY-MM` (`2027-01`).",
+      "time": "`HH:MM`, 24-hour, always two digits each (`07:30`, `19:00`; never `7:30`). Building time.",
+      "minutes": "A whole number from 5 to 90: an appointment's length.",
+      "meetingMinutes": "A whole number from 1 to 120: a speaker's requested length.",
+      "position": "A whole number from 1 to 999: a place in the meeting's Speakers, Hymns, & Musical Numbers list.",
+      "hymnNumber": "A whole number from 1 to 9999: a hymn's number in the hymnbook.",
+      "names": "Several names, one per line, with `%0A` between them.",
+      "keyword": "One of the listed words, matched ignoring capitals.",
+      "leader": {
+        "description": "Who an appointment is with. Each action accepts only the values that kind of item allows in the app; any other value is left out and named.",
+        "keywords": {
+          "president": "The bishop (in a ward) or the stake president (in a stake).",
+          "firstCounselor": "The first counselor.",
+          "secondCounselor": "The second counselor.",
+          "anyCounselor": "Either counselor.",
+          "anyBishopric": "Anyone in the bishopric (ward) or stake presidency (stake).",
+          "presidency": "Events only: the whole bishopric or presidency together.",
+          "none": "Events only: no leader."
+        },
+        "aliases": {
+          "bishop": "president",
+          "stakePresident": "president",
+          "counselor": "anyCounselor",
+          "bishopric": "`anyBishopric`, except on an event, where it means `presidency` (the whole group)",
+          "presidency": "`anyBishopric`, except on an event, where it means the whole group"
+        },
+        "sets": {
+          "interview": {
+            "values": [
+              "president",
+              "firstCounselor",
+              "secondCounselor",
+              "anyCounselor",
+              "anyBishopric"
+            ],
+            "usedBy": "new one-time interviews, one-time interviews, calling interviews and releases, `interviewLeader`, `releaseLeader`"
+          },
+          "recurring": {
+            "values": [
+              "president",
+              "firstCounselor",
+              "secondCounselor",
+              "anyCounselor"
+            ],
+            "usedBy": "recurring interviews (`book`, `edit`, `rotation`)"
+          },
+          "event": {
+            "values": [
+              "president",
+              "firstCounselor",
+              "secondCounselor",
+              "anyCounselor",
+              "anyBishopric",
+              "presidency",
+              "none"
+            ],
+            "usedBy": "events (`event/new`, `book`, `edit`)"
+          }
+        }
+      },
+      "conductor": {
+        "description": "Who conducted an interview or release (`by`). Aliases `bishop` and `stakePresident` mean `president`.",
+        "values": [
+          "president",
+          "firstCounselor",
+          "secondCounselor"
+        ]
+      },
+      "rotation": {
+        "description": "A recurring interview's rotation: one leader (always that leader) or two separated by a comma (alternating), from `president`, `firstCounselor`, `secondCounselor`, `anyCounselor`. The same leader twice is one leader. More than two is not understood."
+      },
+      "steps": {
+        "description": "The steps of a calling or other work item, as the app's own keys.",
+        "labels": {
+          "leadership": "Leadership Approval",
+          "governmentCertifications": "Government Certifications",
+          "bishop": "Bishop Approval (stake units only)",
+          "highCouncil": "High Council Approval (stake units only)",
+          "interview": "Interview",
+          "release": "Release (the previous holder)",
+          "sustaining": "Sustaining (for an advancement, baby blessing or baptism: its place on the meeting agenda)",
+          "settingApart": "Setting Apart",
+          "lcrUpdate": "LCR Update",
+          "youthProtection": "Youth Protection Training"
+        }
+      },
+      "stepStatus": {
+        "governmentCertifications": [
+          "active",
+          "notApplicable"
+        ],
+        "youthProtection": [
+          "completed",
+          "notNeeded"
+        ],
+        "description": "`notApplicable` is \"Under 18 (N/A)\"; `notNeeded` is \"Not needed\"."
+      },
+      "outcome": {
+        "values": [
+          "accepted",
+          "declined"
+        ],
+        "description": "A calling interview's outcome."
+      },
+      "assignmentStatus": {
+        "values": [
+          "pending",
+          "accepted",
+          "declined"
+        ],
+        "description": "A speaker's or prayer giver's status. Links that add someone accept only `pending` and `accepted`; `meeting/status` also accepts `declined`."
+      },
+      "workItemKinds": {
+        "values": [
+          "calling",
+          "advancement",
+          "babyBlessing",
+          "baptism",
+          "melchizedek"
+        ],
+        "description": "Ward units have `calling`, `advancement`, `babyBlessing` and `baptism`; stake units have `calling` and `melchizedek`."
+      },
+      "offices": {
+        "values": [
+          "deacon",
+          "teacher",
+          "priest",
+          "elder",
+          "highPriest"
+        ],
+        "description": "Priesthood offices. An advancement goes from none, `deacon` or `teacher` to `deacon`, `teacher` or `priest`; a Melchizedek Priesthood ordination from none or `elder` to `elder` or `highPriest`."
+      },
+      "businessTypes": {
+        "values": [
+          "announcement",
+          "businessNote",
+          "release",
+          "sustaining",
+          "baptism",
+          "babyBlessing",
+          "advancement",
+          "stakeBusiness"
+        ],
+        "description": "See `meeting/business`."
+      },
+      "yesNo": {
+        "values": [
+          "yes",
+          "no"
+        ]
+      }
+    }
+  },
+  "actions": [
+    {
+      "action": "schedule",
+      "url": "https://leadershiptracker.app/open/schedule",
+      "group": "navigation",
+      "summary": "Open the Schedule tab.",
+      "opens": "The Schedule tab in the chosen view. Nothing changes.",
+      "params": [
+        {
+          "name": "view",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "upcoming",
+            "needs",
+            "completed"
+          ],
+          "default": "upcoming",
+          "description": "`upcoming`: the normal view. `needs`: the Needs scheduling filter. `completed`: the Completed view."
+        }
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/schedule#view=needs",
+          "description": "Show who needs scheduling."
+        }
+      ]
+    },
+    {
+      "action": "callings",
+      "url": "https://leadershiptracker.app/open/callings",
+      "group": "navigation",
+      "summary": "Open the Callings tab.",
+      "opens": "The Callings tab. Nothing changes.",
+      "params": [],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/callings",
+          "description": "Open the Callings tab."
+        }
+      ]
+    },
+    {
+      "action": "meetings",
+      "url": "https://leadershiptracker.app/open/meetings",
+      "group": "navigation",
+      "summary": "Open the Meetings tab.",
+      "opens": "The Meetings tab. Nothing changes.",
+      "params": [],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/meetings",
+          "description": "Open the Meetings tab."
+        }
+      ]
+    },
+    {
+      "action": "messages",
+      "url": "https://leadershiptracker.app/open/messages",
+      "group": "navigation",
+      "summary": "Open the Messages screen (reminders and ask-to-schedule messages).",
+      "opens": "The Messages screen in the chosen view. Nothing is sent.",
+      "params": [
+        {
+          "name": "view",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "reminders",
+            "ask"
+          ],
+          "default": "reminders",
+          "description": "`reminders`: appointment reminders. `ask`: Ask to schedule."
+        }
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/messages#view=ask",
+          "description": "Open Ask to schedule."
+        }
+      ]
+    },
+    {
+      "action": "meeting",
+      "url": "https://leadershiptracker.app/open/meeting",
+      "group": "navigation",
+      "summary": "Open one meeting.",
+      "opens": "The meeting's editor. A meeting dated before today, or an archived one, opens read-only. Nothing changes.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "type": "id",
+          "description": "The meeting's `id` from `programs.json`. Wins over `date`."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "description": "The meeting date. With neither `id` nor `date`, the leader picks from the upcoming meetings."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The meeting's start time, when several meetings share a date (stake conference)."
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "text",
+          "description": "The meeting's label (\"Adult Session\"), when several share a date. Matched word by word."
+        }
+      ],
+      "notes": [
+        "By `date`: one meeting opens; several open a \"Which meeting?\" list of those meetings; none shows \"There's no meeting on <date>\" with Open Meetings.",
+        "With neither `id` nor `date`: a \"Which meeting?\" list of the upcoming meetings."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/meeting#date=2027-01-10",
+          "description": "Open the meeting on Sunday, January 10, 2027."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/meeting#id=e5f7a9b1-c3d5-4e7f-9a1b-3c5d7e9f1a2b",
+          "description": "Open a meeting by its id."
+        }
+      ]
+    },
+    {
+      "action": "item",
+      "url": "https://leadershiptracker.app/open/item",
+      "group": "navigation",
+      "summary": "Open any one record by its id.",
+      "opens": "The record's own screen: a recurring interview's detail screen; a one-time interview's form on the Schedule (a completed one: the Schedule's Completed view, with a note); an event's form; a calling's or other work item's page (read-only once finished); a meeting's editor (read-only when past or archived). An archived record opens read-only. Nothing changes.",
+      "params": [
+        {
+          "name": "id",
+          "required": true,
+          "ifMissing": "linkIncomplete",
+          "type": "id",
+          "description": "The record's `id` from `interviews.json`, `callings.json` or `programs.json`."
+        }
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/item#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b",
+          "description": "Open a calling's page."
+        }
+      ]
+    },
+    {
+      "action": "ai-setup",
+      "url": "https://leadershiptracker.app/open/ai-setup",
+      "group": "navigation",
+      "summary": "Open the AI Assistant screen in Settings.",
+      "opens": "Settings, AI Assistant (\"Use with your AI assistant\"): the steps for connecting an AI to the unit's Drive files and the setup message to give it. Nothing changes.",
+      "params": [],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/ai-setup",
+          "description": "Open the AI Assistant setup screen."
+        }
+      ]
+    },
+    {
+      "action": "interview/new",
+      "url": "https://leadershiptracker.app/open/interview/new",
+      "group": "schedule",
+      "summary": "Start a new one-time interview, filled in.",
+      "opens": "The one-time interview form on the Schedule with the link's values. Save creates it, exactly as when the form is opened from the Schedule's + button.",
+      "params": [
+        {
+          "name": "name",
+          "required": true,
+          "ifMissing": "opensBlank",
+          "type": "name",
+          "description": "The person, matched against the member list (one match is linked; several are listed to pick from; none is kept as written)."
+        },
+        {
+          "name": "reason",
+          "required": false,
+          "type": "text",
+          "description": "The reason. If it matches one of the unit's Common Interview Reasons (`commonInterviewReasons` in `config.json`) ignoring capitals, the unit's spelling is used; otherwise it is kept as written."
+        },
+        {
+          "name": "leader",
+          "required": false,
+          "type": "leader",
+          "values": [
+            "president",
+            "firstCounselor",
+            "secondCounselor",
+            "anyCounselor",
+            "anyBishopric"
+          ],
+          "default": "the form's usual default for this phone (which may be blank, and then the leader must pick)",
+          "description": "Who the interview is with."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "description": "The appointment day. Without a date, the interview is saved into Needs scheduling."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The appointment time. Used only with `date` (a time without a date is left out). With a date and no time, the form asks for a time when the unit has a linked calendar."
+        },
+        {
+          "name": "minutes",
+          "required": false,
+          "type": "minutes",
+          "default": "the unit's default length (`defaultInterviewDurationMinutes`)",
+          "description": "The appointment length."
+        },
+        {
+          "name": "notes",
+          "required": false,
+          "type": "text",
+          "description": "The interview's description. It also goes into the calendar event's notes."
+        }
+      ],
+      "notes": [
+        "If the person already has an open one-time interview with the same reason, a banner says so and offers \"Open that one instead\". Saving anyway is allowed.",
+        "With a `date`, the banner also lists any other appointment the person has that day. It is a note, never a block."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/interview/new#name=Daniel%20Jensen&reason=Temple%20Recommend%20Interview&leader=president",
+          "description": "A temple recommend interview with the bishop, saved into Needs scheduling."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/interview/new#name=Anna%20Price&reason=Youth%20Interview&leader=firstCounselor&date=2027-01-07&time=19:00&minutes=15",
+          "description": "A youth interview booked for Thursday, January 7, 2027 at 7:00 PM building time."
+        }
+      ]
+    },
+    {
+      "action": "book",
+      "url": "https://leadershiptracker.app/open/book",
+      "group": "schedule",
+      "summary": "Book or reschedule an appointment.",
+      "opens": "The item's own booking screen with the link's values (see the table). If it is already booked, the screen says \"Currently booked for ...\", and saving moves it. One action covers booking and rescheduling. Save books it, including the calendar event.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "id",
+          "description": "The item: a one-time interview, recurring interview or event `id` from `interviews.json`, or a calling `id` from `callings.json` (add `step` for its interview or release). Wins over `name`."
+        },
+        {
+          "name": "name",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "name",
+          "description": "The person, when there is no `id`. Searched among people waiting for a date and booked appointments that aren't finished (recurring interviews due in a future month included). For a calling's release, the person being released."
+        },
+        {
+          "name": "step",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "interview",
+            "release"
+          ],
+          "description": "For a calling: its interview or its release. Needed only when both are waiting; when one is, it is used without asking. Ignored for other items."
+        },
+        {
+          "name": "reason",
+          "required": false,
+          "type": "text",
+          "description": "Narrows a `name` match: every word must match the item's reason (a one-time interview's reason, a recurring interview's type, or a calling's title)."
+        },
+        {
+          "name": "due",
+          "required": false,
+          "type": "month",
+          "description": "For a recurring interview: the `dueDate` of its earliest pending slot. If it doesn't match the cycle now pending, nothing opens (\"A different interview\"). Ignored for other items. Recommended for every recurring interview link."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "description": "The day. With no `time`, the screen opens on that day with the time to choose. With neither, it opens as the item's own Set appointment would."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The time. Used only with `date` (a time without a date is left out)."
+        },
+        {
+          "name": "minutes",
+          "required": false,
+          "type": "minutes",
+          "default": "the item's own length",
+          "description": "The appointment length."
+        },
+        {
+          "name": "leader",
+          "required": false,
+          "type": "leader",
+          "description": "Who the appointment is with. One-time interviews and calling interviews and releases: `president`, `firstCounselor`, `secondCounselor`, `anyCounselor`, `anyBishopric`. Recurring interviews: `president`, `firstCounselor`, `secondCounselor`, `anyCounselor` (saved with the appointment, so a date is needed). Events: the event values (see Leaders)."
+        }
+      ],
+      "tables": [
+        {
+          "title": "Booking screen by kind",
+          "columns": [
+            "Item",
+            "Screen"
+          ],
+          "rows": [
+            [
+              "One-time interview",
+              "Its form, with the appointment filled in"
+            ],
+            [
+              "Recurring interview",
+              "Its Set appointment sheet (the due month is shown)"
+            ],
+            [
+              "Calling interview or release",
+              "The calling schedule sheet (date, time, length, leader)"
+            ],
+            [
+              "Event (by `id` only)",
+              "Its form"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "Already completed: \"This was completed on ...\", and nothing opens.",
+        "A calling whose interview or release is not on the Schedule yet (it is still waiting on approvals): \"This calling isn't waiting on that step\", with its status. A finished calling: \"This calling is already finished.\"",
+        "A recurring interview due in a future month can still be booked.",
+        "The booking screen shows the day's other appointments, so a clash is visible before saving."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/book#id=3b7e2c91-5d4a-4f08-9c6e-1a2b3c4d5e6f&date=2027-01-07&time=19:00",
+          "description": "Book a one-time interview for Thursday, January 7, 2027 at 7:00 PM."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/book#id=a9d4f6b2-8c1e-4b3a-b7d5-2e4f6a8c0b1d&due=2027-01&date=2027-01-10&time=09:20",
+          "description": "Book the January 2027 cycle of a recurring interview."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/book#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&step=interview&date=2027-01-12&time=18:30&leader=president",
+          "description": "Book a calling's interview with the bishop."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/book#name=Daniel%20Jensen&reason=Temple%20Recommend&date=2027-01-07&time=19:00",
+          "description": "Book by name, narrowed by reason."
+        }
+      ]
+    },
+    {
+      "action": "complete",
+      "url": "https://leadershiptracker.app/open/complete",
+      "group": "schedule",
+      "summary": "Mark an appointment complete, or record a calling interview's outcome.",
+      "opens": "The item's completion sheet with the link's values: a one-time interview's completion sheet; a recurring interview's slot completion (\"which counselor?\" when it was planned for either counselor); a calling interview's or release's completion sheet. Complete saves it, with the calendar rule the app always applies.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "id",
+          "description": "The item: a one-time interview, recurring interview or event `id` from `interviews.json`, or a calling `id` from `callings.json` (add `step` for its interview or release). Wins over `name`."
+        },
+        {
+          "name": "name",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "name",
+          "description": "The person, when there is no `id`. Searched among unfinished appointments (not recurring interviews due in a future month). For a calling's release, the person being released."
+        },
+        {
+          "name": "step",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "interview",
+            "release"
+          ],
+          "description": "For a calling: its interview or its release. Needed only when both are waiting; when one is, it is used without asking. Ignored for other items."
+        },
+        {
+          "name": "reason",
+          "required": false,
+          "type": "text",
+          "description": "Narrows a `name` match: every word must match the item's reason (a one-time interview's reason, a recurring interview's type, or a calling's title)."
+        },
+        {
+          "name": "due",
+          "required": false,
+          "requiredWhen": "for a recurring interview",
+          "ifMissing": "refused",
+          "type": "month",
+          "description": "For a recurring interview: the `dueDate` of its earliest pending slot. Required: without it the app refuses (\"This link doesn't say which month's interview it's for\") and points the leader to the app. If it doesn't match the cycle now pending, nothing opens."
+        },
+        {
+          "name": "outcome",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "accepted",
+            "declined"
+          ],
+          "description": "A calling interview's outcome: the sheet then offers only that one. Without it, both are offered. Not used for other items."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "default": "the appointment's own date and time when that isn't in the future, else now",
+          "description": "When it happened."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "When it happened. One-time interviews and callings only; a recurring interview's completion records a date only."
+        },
+        {
+          "name": "by",
+          "required": false,
+          "type": "conductor",
+          "values": [
+            "president",
+            "firstCounselor",
+            "secondCounselor"
+          ],
+          "default": "the planned leader when that is one person, else blank and the leader must pick",
+          "description": "Who conducted it. On a recurring interview it is used only when the interview was planned for either counselor, and then only `firstCounselor` or `secondCounselor`."
+        },
+        {
+          "name": "note",
+          "required": false,
+          "type": "text",
+          "description": "The completion note."
+        }
+      ],
+      "notes": [
+        "Already completed: \"Completed on ...\", and nothing opens.",
+        "Events can't be completed (\"Events don't get marked complete\").",
+        "A recurring interview due in a future month has nothing to complete yet, and says so."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/complete#name=Daniel%20Jensen&reason=Temple%20Recommend&date=2027-01-07&time=19:00&by=president",
+          "description": "Mark a one-time interview done, conducted by the bishop."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/complete#id=a9d4f6b2-8c1e-4b3a-b7d5-2e4f6a8c0b1d&due=2027-01&date=2027-01-10&note=Went%20well",
+          "description": "Complete the January 2027 cycle of a recurring interview."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/complete#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&step=interview&outcome=accepted&by=president",
+          "description": "Record that a calling was accepted at its interview."
+        }
+      ]
+    },
+    {
+      "action": "ask",
+      "url": "https://leadershiptracker.app/open/ask",
+      "group": "schedule",
+      "summary": "Ask someone to schedule, by text or email.",
+      "opens": "The person's contact card with \"Text: ask to schedule\" and \"Email: ask to schedule\", worded from the unit's message template (a calling is never named). Nothing is sent or recorded until the leader taps Text or Email; the phone's own Messages or mail app sends it.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "id",
+          "description": "The item: a one-time interview, recurring interview or event `id` from `interviews.json`, or a calling `id` from `callings.json` (add `step` for its interview or release). Wins over `name`."
+        },
+        {
+          "name": "name",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "name",
+          "description": "The person, when there is no `id`. Searched among people waiting for a date. For a calling's release, the person being released."
+        },
+        {
+          "name": "step",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "interview",
+            "release"
+          ],
+          "description": "For a calling: its interview or its release. Needed only when both are waiting; when one is, it is used without asking. Ignored for other items."
+        },
+        {
+          "name": "reason",
+          "required": false,
+          "type": "text",
+          "description": "Narrows a `name` match: every word must match the item's reason (a one-time interview's reason, a recurring interview's type, or a calling's title)."
+        },
+        {
+          "name": "due",
+          "required": false,
+          "type": "month",
+          "description": "For a recurring interview: the `dueDate` of its earliest pending slot. If it doesn't match the cycle now pending, nothing opens (\"A different interview\"). Ignored for other items. Recommended for every recurring interview link."
+        }
+      ],
+      "notes": [
+        "Already booked: \"... is already booked for ...\", with Send a reminder instead.",
+        "Not waiting for a date: says so.",
+        "No phone or email on file: the card says so.",
+        "Events have no person to message."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/ask#id=3b7e2c91-5d4a-4f08-9c6e-1a2b3c4d5e6f",
+          "description": "Ask the person to schedule."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/ask#name=Maria%20Alvarez",
+          "description": "Ask by name."
+        }
+      ]
+    },
+    {
+      "action": "clear",
+      "url": "https://leadershiptracker.app/open/clear",
+      "group": "schedule",
+      "summary": "Clear a booked appointment so it goes back to Needs scheduling.",
+      "opens": "The item's own booking screen with the appointment already removed and a note saying so: a one-time interview's form, or the appointment sheet of a recurring interview or a calling interview or release. Save confirms the clear. A calendar event that hasn't happened yet is removed too; a past one is kept.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "id",
+          "description": "The item: a one-time interview, recurring interview or event `id` from `interviews.json`, or a calling `id` from `callings.json` (add `step` for its interview or release). Wins over `name`."
+        },
+        {
+          "name": "name",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "name",
+          "description": "The person, when there is no `id`. Searched among booked appointments that aren't finished (one-time and recurring interviews, calling interviews and releases). For a calling's release, the person being released."
+        },
+        {
+          "name": "step",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "interview",
+            "release"
+          ],
+          "description": "For a calling: its interview or its release. Needed only when both are waiting; when one is, it is used without asking. Ignored for other items."
+        },
+        {
+          "name": "reason",
+          "required": false,
+          "type": "text",
+          "description": "Narrows a `name` match: every word must match the item's reason (a one-time interview's reason, a recurring interview's type, or a calling's title)."
+        },
+        {
+          "name": "due",
+          "required": false,
+          "type": "month",
+          "description": "For a recurring interview: the `dueDate` of its earliest pending slot. If it doesn't match the cycle now pending, nothing opens (\"A different interview\"). Ignored for other items. Recommended for every recurring interview link."
+        }
+      ],
+      "notes": [
+        "Not booked: \"... has no appointment to clear.\"",
+        "Events can't be cleared: \"Change the time or delete it in the app.\"",
+        "A recurring interview's Save clears only the booking the screen showed. If that cycle was completed or re-booked in the meantime, Save saves nothing."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/clear#name=Daniel%20Jensen",
+          "description": "He cancelled: put him back in Needs scheduling."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/clear#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&step=release",
+          "description": "Clear a calling's release appointment."
+        }
+      ]
+    },
+    {
+      "action": "edit",
+      "url": "https://leadershiptracker.app/open/edit",
+      "group": "schedule",
+      "summary": "Change an appointment's or calling's details (not its date or time: use `book`).",
+      "opens": "The item's own edit screen with the changes filled in, or, for a calling or other work item, its page with a confirm sheet listing each change as before and after. Save or Confirm saves, including the calendar update when a leader or length changes.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "id",
+          "description": "The item: a one-time interview, recurring interview or event `id` from `interviews.json`, or a calling `id` from `callings.json` (add `step` for its interview or release). Wins over `name`."
+        },
+        {
+          "name": "name",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "name",
+          "description": "The person, when there is no `id`. Searched among unfinished one-time and recurring interviews and calling interviews and releases; with a calling field, callings in progress. For a calling's release, the person being released."
+        },
+        {
+          "name": "step",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "interview",
+            "release"
+          ],
+          "description": "For a calling: its interview or its release. Needed only when both are waiting; when one is, it is used without asking. Ignored for other items."
+        },
+        {
+          "name": "due",
+          "required": false,
+          "type": "month",
+          "description": "For a recurring interview: the `dueDate` of its earliest pending slot. If it doesn't match the cycle now pending, nothing opens (\"A different interview\"). Ignored for other items. Recommended for every recurring interview link."
+        },
+        {
+          "name": "reason",
+          "required": false,
+          "type": "text",
+          "description": "One-time interview: the new reason (matched to the Common Interview Reasons like `interview/new`). In `edit`, `reason` is a new value and does not narrow a name match."
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "text",
+          "description": "Event: the new title."
+        },
+        {
+          "name": "leader",
+          "required": false,
+          "type": "leader",
+          "description": "The new leader, from the values the item allows (as for `book`). Recurring interview: the next appointment's leader only. Calling interview or release found on the Schedule: that step's leader."
+        },
+        {
+          "name": "minutes",
+          "required": false,
+          "type": "minutes",
+          "description": "One-time interview or event: the new length."
+        },
+        {
+          "name": "notes",
+          "required": false,
+          "type": "text",
+          "description": "One-time interview or event: the new description."
+        },
+        {
+          "name": "calling",
+          "required": false,
+          "type": "text",
+          "description": "Calling: the new calling title."
+        },
+        {
+          "name": "organization",
+          "required": false,
+          "type": "text",
+          "description": "Calling: the new organization."
+        },
+        {
+          "name": "recommendedBy",
+          "required": false,
+          "type": "name",
+          "description": "Calling: who recommended the person (member lookup)."
+        },
+        {
+          "name": "releasing",
+          "required": false,
+          "type": "name",
+          "description": "Calling: the previous holder to release (member lookup)."
+        },
+        {
+          "name": "interviewLeader",
+          "required": false,
+          "type": "leader",
+          "values": [
+            "president",
+            "firstCounselor",
+            "secondCounselor",
+            "anyCounselor",
+            "anyBishopric"
+          ],
+          "description": "Any work item: who does the interview. Changes only while the interview is not done."
+        },
+        {
+          "name": "releaseLeader",
+          "required": false,
+          "type": "leader",
+          "values": [
+            "president",
+            "firstCounselor",
+            "secondCounselor",
+            "anyCounselor",
+            "anyBishopric"
+          ],
+          "description": "Calling: who does the release. Changes only while someone is named to release and the release is not done."
+        }
+      ],
+      "tables": [
+        {
+          "title": "Fields a link can change",
+          "columns": [
+            "Item",
+            "Fields"
+          ],
+          "rows": [
+            [
+              "One-time interview",
+              "`reason`, `leader`, `minutes`, `notes`"
+            ],
+            [
+              "Recurring interview",
+              "`leader` for the next appointment only (it is saved with the appointment, so if none is booked the sheet asks for a date)"
+            ],
+            [
+              "Event (by `id` only)",
+              "`title`, `leader`, `minutes`, `notes`"
+            ],
+            [
+              "Calling",
+              "`calling`, `organization`, `recommendedBy`, `releasing`, `interviewLeader`, `releaseLeader`"
+            ],
+            [
+              "Advancement, baby blessing, baptism, Melchizedek ordination",
+              "`interviewLeader`"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "Any of `calling`, `organization`, `recommendedBy`, `releasing`, `interviewLeader` or `releaseLeader` makes the link a calling edit: the calling is found by its `id`, or by `name` among callings in progress. Nothing narrows a calling edit by name, so with several matches the leader picks; use the `id`.",
+        "To change the leader of a calling's interview or release whatever its state, use `interviewLeader` or `releaseLeader` with the calling's `id`. `leader` alone works only once that step is on the Schedule.",
+        "A field the item doesn't have is left out and named. A value equal to what is already there is not a change; if nothing would change, the sheet says so.",
+        "`releasing` and `recommendedBy` are matched to the member list; a name that matches several members is saved as written, without a member link, and the sheet says so.",
+        "The person's name can't be changed by a link."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/edit#id=3b7e2c91-5d4a-4f08-9c6e-1a2b3c4d5e6f&leader=firstCounselor&minutes=30",
+          "description": "Move a one-time interview to the first counselor, 30 minutes."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/edit#id=6d1f3a5c-7e9b-4d2f-a4c6-8e0a2c4e6f8a&title=Ward%20Council&minutes=60",
+          "description": "Rename an event and set its length."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/edit#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&organization=Primary&interviewLeader=secondCounselor",
+          "description": "Change a calling's organization and who does its interview."
+        }
+      ]
+    },
+    {
+      "action": "reminder",
+      "url": "https://leadershiptracker.app/open/reminder",
+      "group": "schedule",
+      "summary": "Send an appointment reminder, by text or email.",
+      "opens": "The person's contact card with \"Text: reminder\" and \"Email: reminder\", worded from the unit's reminder template (a calling is never named). Nothing is sent or recorded until the leader taps Text or Email.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "id",
+          "description": "The item: a one-time interview, recurring interview or event `id` from `interviews.json`, or a calling `id` from `callings.json` (add `step` for its interview or release). Wins over `name`."
+        },
+        {
+          "name": "name",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "name",
+          "description": "The person, when there is no `id`. Searched among booked appointments. For a calling's release, the person being released."
+        },
+        {
+          "name": "step",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "interview",
+            "release"
+          ],
+          "description": "For a calling: its interview or its release. Needed only when both are waiting; when one is, it is used without asking. Ignored for other items."
+        },
+        {
+          "name": "reason",
+          "required": false,
+          "type": "text",
+          "description": "Narrows a `name` match: every word must match the item's reason (a one-time interview's reason, a recurring interview's type, or a calling's title)."
+        },
+        {
+          "name": "due",
+          "required": false,
+          "type": "month",
+          "description": "For a recurring interview: the `dueDate` of its earliest pending slot. If it doesn't match the cycle now pending, nothing opens (\"A different interview\"). Ignored for other items. Recommended for every recurring interview link."
+        }
+      ],
+      "notes": [
+        "Not booked yet: \"... has no appointment yet\", with Ask to schedule instead when they are waiting for a date.",
+        "Booked with a date but no time: \"A reminder needs a time. Add one first\", with Add a time.",
+        "Already started or past: \"This appointment has already started.\"",
+        "No phone or email on file: the card says so."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/reminder#name=Daniel%20Jensen",
+          "description": "Remind him of his appointment."
+        }
+      ]
+    },
+    {
+      "action": "interviews/add-list",
+      "url": "https://leadershiptracker.app/open/interviews/add-list",
+      "group": "schedule",
+      "summary": "Add a list of people as one-time interviews for one reason.",
+      "opens": "Add from a list, with the names pasted in, the reason set and Find members already run. Its preview is the confirmation: each name matched to the member list; anyone who already has an open interview for that reason, or who matched no member, starts unticked. Add creates them as one-time interviews with no date, in Needs scheduling.",
+      "params": [
+        {
+          "name": "names",
+          "required": true,
+          "ifMissing": "opensBlank",
+          "type": "names",
+          "description": "One name per line, `%0A` between names. A line with a digit or \"@\" is not read as a name."
+        },
+        {
+          "name": "reason",
+          "required": true,
+          "ifMissing": "opensBlank",
+          "type": "text",
+          "description": "The reason, for everyone in the list."
+        }
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/interviews/add-list#reason=Temple%20Recommend%20Interview&names=Daniel%20Jensen%0AMaria%20Alvarez%0AAnna%20Price",
+          "description": "Three people who need a temple recommend interview."
+        }
+      ]
+    },
+    {
+      "action": "event/new",
+      "url": "https://leadershiptracker.app/open/event/new",
+      "group": "schedule",
+      "summary": "Start a new event (a calendar appointment with no person, such as a council meeting).",
+      "opens": "The event form, filled in. Save creates the event and its calendar event.",
+      "params": [
+        {
+          "name": "title",
+          "required": true,
+          "ifMissing": "opensBlank",
+          "type": "text",
+          "description": "The event's title."
+        },
+        {
+          "name": "date",
+          "required": true,
+          "ifMissing": "opensBlank",
+          "type": "date",
+          "description": "The day."
+        },
+        {
+          "name": "time",
+          "required": true,
+          "ifMissing": "opensBlank",
+          "type": "time",
+          "description": "The start time."
+        },
+        {
+          "name": "minutes",
+          "required": false,
+          "type": "minutes",
+          "default": "the unit's default length",
+          "description": "The length."
+        },
+        {
+          "name": "leader",
+          "required": false,
+          "type": "leader",
+          "values": [
+            "president",
+            "firstCounselor",
+            "secondCounselor",
+            "anyCounselor",
+            "anyBishopric",
+            "presidency",
+            "none"
+          ],
+          "default": "the form's usual default for this phone",
+          "description": "Who it is for. `presidency` (or `bishopric`) means the whole bishopric or presidency; `none` means no leader."
+        },
+        {
+          "name": "notes",
+          "required": false,
+          "type": "text",
+          "description": "Goes into the calendar event's notes."
+        }
+      ],
+      "notes": [
+        "Events need a linked calendar. Without one the app says \"Events need a linked calendar. Ask whoever manages Settings to link one.\" and nothing opens."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/event/new#title=Ward%20Council&date=2027-01-10&time=07:30&minutes=60&leader=presidency",
+          "description": "A ward council for the whole bishopric."
+        }
+      ]
+    },
+    {
+      "action": "interview/recurring/new",
+      "url": "https://leadershiptracker.app/open/interview/recurring/new",
+      "group": "schedule",
+      "summary": "Start a new recurring interview.",
+      "opens": "The new recurring interview form, filled in. Save creates it.",
+      "params": [
+        {
+          "name": "name",
+          "required": true,
+          "ifMissing": "opensBlank",
+          "type": "name",
+          "description": "The person (member lookup)."
+        },
+        {
+          "name": "type",
+          "required": true,
+          "ifMissing": "opensBlank",
+          "type": "text",
+          "description": "The interview type (\"Annual Stewardship Interview\")."
+        },
+        {
+          "name": "cadence",
+          "required": false,
+          "type": "number",
+          "range": [
+            1,
+            24
+          ],
+          "default": "the unit's default cadence",
+          "description": "Months between interviews, a whole number from 1 to 24."
+        },
+        {
+          "name": "rotation",
+          "required": false,
+          "type": "rotation",
+          "values": [
+            "president",
+            "firstCounselor",
+            "secondCounselor",
+            "anyCounselor"
+          ],
+          "default": "the form's default",
+          "description": "One leader (always that leader) or two separated by a comma (alternating)."
+        },
+        {
+          "name": "firstDue",
+          "required": false,
+          "type": "month",
+          "default": "this month",
+          "description": "The first due month."
+        }
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/interview/recurring/new#name=Samuel%20Okafor&type=Annual%20Stewardship%20Interview&cadence=12&rotation=president,firstCounselor&firstDue=2027-03",
+          "description": "A yearly interview alternating between the bishop and the first counselor, first due March 2027."
+        }
+      ]
+    },
+    {
+      "action": "calling/new",
+      "url": "https://leadershiptracker.app/open/calling/new",
+      "group": "callings",
+      "summary": "Start a new calling or other work item (advancement, baby blessing, baptism, Melchizedek Priesthood ordination).",
+      "opens": "The new-calling screen on that kind, filled in. Save creates it.",
+      "params": [
+        {
+          "name": "kind",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "calling",
+            "advancement",
+            "babyBlessing",
+            "baptism",
+            "melchizedek"
+          ],
+          "default": "calling",
+          "description": "Ward units have `calling`, `advancement`, `babyBlessing`, `baptism`; stake units have `calling`, `melchizedek`. A kind the unit doesn't have opens on Calling with a note to pick the type."
+        },
+        {
+          "name": "name",
+          "required": true,
+          "ifMissing": "opensBlank",
+          "type": "name",
+          "description": "The person (member lookup)."
+        },
+        {
+          "name": "calling",
+          "required": false,
+          "requiredWhen": "for `kind=calling` (the default)",
+          "ifMissing": "opensBlank",
+          "type": "text",
+          "description": "The calling title. Calling kind only."
+        },
+        {
+          "name": "organization",
+          "required": false,
+          "type": "text",
+          "description": "The organization. Calling kind only."
+        },
+        {
+          "name": "releasing",
+          "required": false,
+          "type": "name",
+          "description": "The previous holder (member lookup). Filling it turns on the release step. Calling kind only."
+        },
+        {
+          "name": "recommendedBy",
+          "required": false,
+          "type": "name",
+          "description": "Who recommended the person (member lookup). Calling kind only."
+        },
+        {
+          "name": "requested",
+          "required": false,
+          "type": "date",
+          "default": "today",
+          "description": "The date requested."
+        },
+        {
+          "name": "from",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "deacon",
+            "teacher",
+            "elder"
+          ],
+          "description": "The current office. Advancement: `deacon` or `teacher`. Melchizedek: `elder`. Left out: no prior office. An office the kind can't have is left out and named."
+        },
+        {
+          "name": "to",
+          "required": false,
+          "requiredWhen": "for `advancement` and `melchizedek`",
+          "ifMissing": "opensBlank",
+          "type": "keyword",
+          "values": [
+            "deacon",
+            "teacher",
+            "priest",
+            "elder",
+            "highPriest"
+          ],
+          "description": "The new office. Advancement: `deacon`, `teacher` or `priest`. Melchizedek: `elder` or `highPriest`. An office the kind can't have is left out and named."
+        },
+        {
+          "name": "parents",
+          "required": false,
+          "type": "text",
+          "description": "Baby blessing: the parents."
+        },
+        {
+          "name": "baptismDate",
+          "required": false,
+          "type": "date",
+          "description": "Baptism: the baptism date."
+        }
+      ],
+      "notes": [
+        "If the same person already has an item of that kind in progress (and, for a calling, the same title), a banner offers \"Open that one instead\". Saving anyway is allowed."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/calling/new#name=Maria%20Alvarez&calling=Primary%20Teacher&organization=Primary&releasing=Grace%20Whitfield",
+          "description": "Call Maria Alvarez as a Primary teacher, releasing Grace Whitfield."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/calling/new#kind=advancement&name=Lucas%20Bennett&from=deacon&to=teacher",
+          "description": "An advancement from deacon to teacher."
+        }
+      ]
+    },
+    {
+      "action": "calling/step",
+      "url": "https://leadershiptracker.app/open/calling/step",
+      "group": "callings",
+      "summary": "Mark one step of a calling or other work item done.",
+      "opens": "For `interview`, and for a `release` once it is on the Schedule (after the approvals): the Schedule's completion sheet, as `complete` opens it. For every other step: the calling's page with a confirm sheet (\"Mark ... done?\") holding the date, note and the step's own choices; Confirm does exactly what that step's own control does.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "id",
+          "description": "The calling's `id` from `callings.json`. Wins over `name`."
+        },
+        {
+          "name": "name",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "name",
+          "description": "The person, searched among work items in progress. For `step=release`, it may also be the person being released."
+        },
+        {
+          "name": "calling",
+          "required": false,
+          "type": "text",
+          "description": "Narrows a `name` match by calling title."
+        },
+        {
+          "name": "step",
+          "required": true,
+          "ifMissing": "linkIncomplete",
+          "type": "keyword",
+          "values": [
+            "leadership",
+            "governmentCertifications",
+            "bishop",
+            "highCouncil",
+            "interview",
+            "release",
+            "sustaining",
+            "settingApart",
+            "lcrUpdate",
+            "youthProtection"
+          ],
+          "description": "The step (see the table)."
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "active",
+            "notApplicable",
+            "completed",
+            "notNeeded"
+          ],
+          "description": "`governmentCertifications`: `active` or `notApplicable` (under 18). `youthProtection`: `completed` or `notNeeded`. Without it the leader picks in the sheet. Not used for other steps."
+        },
+        {
+          "name": "outcome",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "accepted",
+            "declined"
+          ],
+          "description": "`interview` of a calling: the outcome; the completion sheet then offers only that one."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "default": "a date already on the step, else today (the completion sheet's own defaults for an interview or release)",
+          "description": "When the step happened."
+        },
+        {
+          "name": "note",
+          "required": false,
+          "type": "text",
+          "description": "The step note, added after any note already on the step. Not saved for a release completed through the Schedule (named instead)."
+        },
+        {
+          "name": "setApartBy",
+          "required": false,
+          "type": "name",
+          "description": "`settingApart`: who set the person apart (member lookup)."
+        },
+        {
+          "name": "by",
+          "required": false,
+          "type": "conductor",
+          "values": [
+            "president",
+            "firstCounselor",
+            "secondCounselor"
+          ],
+          "description": "`interview`, or a `release` on the Schedule: who conducted it. Not used on the confirm sheet."
+        }
+      ],
+      "tables": [
+        {
+          "title": "Steps",
+          "columns": [
+            "`step`",
+            "Which items have it",
+            "What opens"
+          ],
+          "rows": [
+            [
+              "`leadership`",
+              "Calling; advancement; baby blessing (optional); Melchizedek",
+              "Confirm sheet: date, note"
+            ],
+            [
+              "`governmentCertifications`",
+              "Calling",
+              "Confirm sheet with `status` chosen; `notApplicable` keeps its under-18 confirmation text"
+            ],
+            [
+              "`bishop`",
+              "Calling, stake units only",
+              "Confirm sheet: date, note"
+            ],
+            [
+              "`highCouncil`",
+              "Calling (stake units only); Melchizedek",
+              "Confirm sheet: date, note"
+            ],
+            [
+              "`interview`",
+              "Every kind (optional for a baby blessing)",
+              "The completion sheet (`outcome`, `by`, `date`, `note`); for an advancement, baby blessing, baptism or Melchizedek ordination whose interview is not on the Schedule, a confirm sheet"
+            ],
+            [
+              "`release`",
+              "Calling, when someone is named to release",
+              "On the Schedule (after the approvals): the release completion sheet (`by`, `date`). Before that: a confirm sheet that records the planned leader"
+            ],
+            [
+              "`sustaining`",
+              "Calling; advancement, baby blessing, baptism",
+              "Confirm sheet: date, note"
+            ],
+            [
+              "`settingApart`",
+              "Calling",
+              "Confirm sheet: date, set apart by, note"
+            ],
+            [
+              "`lcrUpdate`",
+              "Every kind",
+              "Confirm sheet: date, note"
+            ],
+            [
+              "`youthProtection`",
+              "Calling",
+              "Confirm sheet with `status` chosen"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "A step this item doesn't have (a stake-only step in a ward, a release with nobody named to release): \"This calling doesn't have a ... step.\"",
+        "Already done (or already marked Under 18 or Not needed): says so with the date, and nothing opens.",
+        "An earlier required step isn't done: \"This step can't be done yet\", with the calling's status, and the calling opens.",
+        "A finished, declined or archived calling: says so and opens it read-only.",
+        "A step that is optional for this calling can still be completed; the sheet says it is optional."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/calling/step#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&step=lcrUpdate",
+          "description": "Mark LCR Update done today."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/calling/step#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&step=governmentCertifications&status=active",
+          "description": "Government certifications are active."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/calling/step#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&step=interview&outcome=accepted&by=president&date=2027-01-10",
+          "description": "The bishop extended the calling on January 10 and it was accepted."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/calling/step#name=Maria%20Alvarez&calling=Primary%20Teacher&step=settingApart&date=2027-01-17&setApartBy=Thomas%20Reyes",
+          "description": "Record the setting apart."
+        }
+      ]
+    },
+    {
+      "action": "calling/meeting",
+      "url": "https://leadershiptracker.app/open/calling/meeting",
+      "group": "callings",
+      "summary": "Put a calling's sustaining or release (or a work item's agenda item) on a meeting.",
+      "opens": "The calling's page with its \"Add to meeting\" picker; the link's meeting is listed first and marked \"From the link\". The leader's tap adds it as in the app, including the offer to add a ready release after a sustaining.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "id",
+          "description": "The calling's `id` from `callings.json`."
+        },
+        {
+          "name": "name",
+          "required": false,
+          "requiredWhen": "`id` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "name",
+          "description": "The person, searched among work items in progress. For `which=release`, it may also be the person being released."
+        },
+        {
+          "name": "calling",
+          "required": false,
+          "type": "text",
+          "description": "Narrows a `name` match by calling title."
+        },
+        {
+          "name": "which",
+          "required": true,
+          "ifMissing": "linkIncomplete",
+          "type": "keyword",
+          "values": [
+            "sustaining",
+            "release"
+          ],
+          "description": "`sustaining`: the sustaining (for an advancement, baby blessing or baptism, its agenda item). `release`: the release."
+        },
+        {
+          "name": "meetingId",
+          "required": false,
+          "type": "id",
+          "description": "The meeting's `id` from `programs.json`. Wins over `date`."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "description": "The meeting date."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The meeting's start time, when several share a date."
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "text",
+          "description": "The meeting's label, when several share a date."
+        }
+      ],
+      "notes": [
+        "Without a meeting, the picker opens with nothing marked.",
+        "A release goes on a meeting only after the person was released in person. A sustaining goes on only once the item is waiting on sustaining. Neither goes on a meeting when it is on a stake report, or when it is already on a meeting. A blocked case says which rule blocked it.",
+        "No meeting on that date: \"There's no meeting on ...\" with Open Meetings (no Create it here; use `meeting/new` first). A past or archived meeting can't be changed."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/calling/meeting#name=Maria%20Alvarez&which=sustaining&date=2027-01-17",
+          "description": "Put her sustaining on the January 17 meeting."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/calling/meeting#id=c2e8a4f6-1b3d-4e5f-8a7c-9d0b1e2f3a4b&which=release&meetingId=e5f7a9b1-c3d5-4e7f-9a1b-3c5d7e9f1a2b",
+          "description": "Put a release on a meeting, both by id."
+        }
+      ]
+    },
+    {
+      "action": "meeting/new",
+      "url": "https://leadershiptracker.app/open/meeting/new",
+      "group": "meetings",
+      "summary": "Start a new meeting.",
+      "opens": "The new-meeting form, filled in. Create saves it.",
+      "params": [
+        {
+          "name": "date",
+          "required": true,
+          "ifMissing": "linkIncomplete",
+          "type": "date",
+          "description": "The meeting date."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The start time."
+        },
+        {
+          "name": "template",
+          "required": false,
+          "type": "text",
+          "default": "the unit's default template",
+          "description": "A meeting template's name (`meetingTemplates` in `config.json`), matched ignoring capitals and spacing. No match: the unit's default template, with a note."
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "text",
+          "description": "The meeting's label, over the template's."
+        }
+      ],
+      "notes": [
+        "A meeting already on that date gets a banner with \"Open it instead\"; creating another is allowed (stake conference has several meetings on one day)."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/meeting/new#date=2027-01-24&time=09:00&template=Sacrament%20Meeting",
+          "description": "A sacrament meeting on January 24, 2027 at 9:00 AM."
+        }
+      ]
+    },
+    {
+      "action": "meeting/speaker",
+      "url": "https://leadershiptracker.app/open/meeting/speaker",
+      "group": "meetings",
+      "summary": "Put a speaker in a meeting.",
+      "opens": "The meeting with a sheet holding the speaker's fields above the Speakers, Hymns, & Musical Numbers list, the new speaker highlighted in place; the leader can move it up or down. Confirm saves.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "type": "id",
+          "description": "The meeting's `id` from `programs.json`. Wins over `date`."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "description": "The meeting date. With neither `id` nor `date`, the leader picks from the upcoming meetings."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The meeting's start time, when several meetings share a date (stake conference)."
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "text",
+          "description": "The meeting's label (\"Adult Session\"), when several share a date. Matched word by word."
+        },
+        {
+          "name": "name",
+          "required": true,
+          "ifMissing": "linkIncomplete",
+          "type": "name",
+          "description": "The speaker (member lookup)."
+        },
+        {
+          "name": "position",
+          "required": false,
+          "type": "position",
+          "description": "Where in the list (see the table)."
+        },
+        {
+          "name": "topic",
+          "required": false,
+          "type": "text",
+          "description": "The topic."
+        },
+        {
+          "name": "minutes",
+          "required": false,
+          "type": "meetingMinutes",
+          "default": "the filled slot's length, else 15",
+          "description": "The requested length."
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "pending",
+            "accepted"
+          ],
+          "default": "pending",
+          "description": "Use `accepted` when the person already said yes."
+        },
+        {
+          "name": "notes",
+          "required": false,
+          "type": "text",
+          "description": "Confirmation notes; they print in the agenda's Notes column."
+        }
+      ],
+      "tables": [
+        {
+          "title": "Where the speaker goes",
+          "columns": [
+            "What is at `position` now",
+            "What happens"
+          ],
+          "rows": [
+            [
+              "An empty speaker slot (a speaker with no name, as templates create)",
+              "Fills it, keeping the slot's own values (such as a template's topic and length) unless the link gives its own."
+            ],
+            [
+              "A speaker with a name (declined speakers included)",
+              "Inserts the new speaker there and moves everyone after down one. The sheet also offers Replace them (the app's Replace flow, which keeps the outgoing speaker searchable, with an optional final note)."
+            ],
+            [
+              "A hymn, musical number or other item",
+              "Inserts the new item before it."
+            ],
+            [
+              "Past the end of the list",
+              "Adds it at the end."
+            ],
+            [
+              "No `position` given",
+              "Fills the first empty speaker slot (a speaker with no name, as templates create), or adds it at the end when there is none."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "A declined speaker's slot is not empty: a link at that position inserts before them, and the sheet offers Replace them, which is how a declined speaker is replaced.",
+        "If the person is already speaking in this meeting, the sheet says so (it doesn't block)."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/meeting/speaker#date=2027-01-10&position=2&name=Anna%20Price&topic=Gratitude&minutes=10&status=accepted",
+          "description": "Anna Price speaks second on gratitude, 10 minutes, already accepted."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/meeting/speaker#id=e5f7a9b1-c3d5-4e7f-9a1b-3c5d7e9f1a2b&name=Samuel%20Okafor",
+          "description": "Fill the first empty speaker slot."
+        }
+      ]
+    },
+    {
+      "action": "meeting/speaker-edit",
+      "url": "https://leadershiptracker.app/open/meeting/speaker-edit",
+      "group": "meetings",
+      "summary": "Change a speaker's topic, length or notes.",
+      "opens": "The meeting with a confirm sheet listing each change as before and after. Confirm saves it as the speaker window does.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "type": "id",
+          "description": "The meeting's `id` from `programs.json`. Wins over `date`."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "description": "The meeting date. With neither `id` nor `date`, the leader picks from the upcoming meetings."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The meeting's start time, when several meetings share a date (stake conference)."
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "text",
+          "description": "The meeting's label (\"Adult Session\"), when several share a date. Matched word by word."
+        },
+        {
+          "name": "position",
+          "required": false,
+          "requiredWhen": "`position` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "position",
+          "description": "The speaker's position. Wins over `name`; the item there must be a speaker."
+        },
+        {
+          "name": "name",
+          "required": false,
+          "requiredWhen": "`position` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "name",
+          "description": "The speaker, searched among this meeting's speakers."
+        },
+        {
+          "name": "topic",
+          "required": false,
+          "type": "text",
+          "description": "The new topic."
+        },
+        {
+          "name": "minutes",
+          "required": false,
+          "type": "meetingMinutes",
+          "description": "The new requested length."
+        },
+        {
+          "name": "notes",
+          "required": false,
+          "type": "text",
+          "description": "The new confirmation notes."
+        }
+      ],
+      "notes": [
+        "Give at least one of `topic`, `minutes`, `notes`. Status changes use `meeting/status`; a different person uses `meeting/speaker` and its Replace choice.",
+        "No speaker at that position, nobody by that name, or several speakers matching the name: says so (use the position)."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/meeting/speaker-edit#date=2027-01-10&name=Samuel%20Okafor&topic=Faith%20in%20Jesus%20Christ&minutes=12",
+          "description": "Change his topic and length."
+        }
+      ]
+    },
+    {
+      "action": "meeting/music",
+      "url": "https://leadershiptracker.app/open/meeting/music",
+      "group": "meetings",
+      "summary": "Add an intermediate hymn or a musical number, or set the prelude.",
+      "opens": "Hymn and musical number: the meeting with a sheet holding the item's fields above the list, the item highlighted in place (as for a speaker). Prelude: a confirm sheet listing the prelude's changes as before and after (a meeting has one prelude, above the opening hymn and not in the list). Confirm saves.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "type": "id",
+          "description": "The meeting's `id` from `programs.json`. Wins over `date`."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "description": "The meeting date. With neither `id` nor `date`, the leader picks from the upcoming meetings."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The meeting's start time, when several meetings share a date (stake conference)."
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "text",
+          "description": "The meeting's label (\"Adult Session\"), when several share a date. Matched word by word."
+        },
+        {
+          "name": "type",
+          "required": true,
+          "ifMissing": "linkIncomplete",
+          "type": "keyword",
+          "values": [
+            "hymn",
+            "musicalNumber",
+            "prelude"
+          ],
+          "description": "What to add or set."
+        },
+        {
+          "name": "position",
+          "required": false,
+          "type": "position",
+          "description": "Hymn and musical number: where in the list (see the table). Not used for the prelude."
+        },
+        {
+          "name": "number",
+          "required": false,
+          "requiredWhen": "for `hymn`: `number` or `title`",
+          "ifMissing": "linkIncomplete",
+          "type": "hymnNumber",
+          "description": "Hymn: its number, looked up in the hymn list for the title. A number not in the list is kept (with `title` if given), with a note."
+        },
+        {
+          "name": "title",
+          "required": false,
+          "requiredWhen": "for `musicalNumber` and `prelude`; for `hymn` when there is no `number`",
+          "ifMissing": "linkIncomplete",
+          "type": "text",
+          "description": "Musical number or prelude: its title. Hymn: alone, looked up in the hymn list for its number (capitals ignored, curly and straight apostrophes alike, spaces collapsed); a title the list doesn't know changes nothing and says why, since the agenda prints a hymn only with its number."
+        },
+        {
+          "name": "performer",
+          "required": false,
+          "type": "text",
+          "description": "Musical number or prelude: the performer."
+        },
+        {
+          "name": "accompanist",
+          "required": false,
+          "type": "text",
+          "description": "Musical number or prelude: the accompanist."
+        },
+        {
+          "name": "musicLeader",
+          "required": false,
+          "type": "text",
+          "description": "Musical number or prelude: the music leader."
+        },
+        {
+          "name": "notes",
+          "required": false,
+          "type": "text",
+          "description": "Notes."
+        }
+      ],
+      "tables": [
+        {
+          "title": "Where the hymn or musical number goes",
+          "columns": [
+            "What is at `position` now",
+            "What happens"
+          ],
+          "rows": [
+            [
+              "An empty item of the same type (a hymn with no number or title; a musical number with no title or performer)",
+              "Fills it, keeping the slot's own values (such as a template's topic and length) unless the link gives its own."
+            ],
+            [
+              "Any other item",
+              "Inserts the new item before it."
+            ],
+            [
+              "Past the end of the list",
+              "Adds it at the end."
+            ],
+            [
+              "No `position` given",
+              "Fills the first empty item of the same type (a hymn with no number or title; a musical number with no title or performer), or adds it at the end when there is none."
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/meeting/music#date=2027-01-10&type=hymn&number=19",
+          "description": "Fill the first empty intermediate hymn with hymn 19."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/meeting/music#date=2027-01-10&type=musicalNumber&position=3&title=I%20Am%20a%20Child%20of%20God&performer=Primary%20children",
+          "description": "A musical number third in the list."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/meeting/music#date=2027-01-10&type=prelude&title=Hymn%20medley&performer=Emily%20Carter",
+          "description": "Set the prelude."
+        }
+      ]
+    },
+    {
+      "action": "meeting/move",
+      "url": "https://leadershiptracker.app/open/meeting/move",
+      "group": "meetings",
+      "summary": "Move an item in the Speakers, Hymns, & Musical Numbers list.",
+      "opens": "The meeting with a confirm sheet showing the position change and the list after the move, the item highlighted. Confirm does what dragging the item does.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "type": "id",
+          "description": "The meeting's `id` from `programs.json`. Wins over `date`."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "description": "The meeting date. With neither `id` nor `date`, the leader picks from the upcoming meetings."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The meeting's start time, when several meetings share a date (stake conference)."
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "text",
+          "description": "The meeting's label (\"Adult Session\"), when several share a date. Matched word by word."
+        },
+        {
+          "name": "from",
+          "required": false,
+          "requiredWhen": "`from` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "position",
+          "description": "The item's position now. Wins over `name`."
+        },
+        {
+          "name": "name",
+          "required": false,
+          "requiredWhen": "`from` or `name`",
+          "ifMissing": "linkIncomplete",
+          "type": "name",
+          "description": "A speaker's name, or a musical number's performer, in this meeting."
+        },
+        {
+          "name": "to",
+          "required": true,
+          "ifMissing": "linkIncomplete",
+          "type": "position",
+          "description": "The new position. Past the end moves the item to the end."
+        }
+      ],
+      "notes": [
+        "Already in that position, nothing at `from`, nobody by that name, or several items matching the name: says so (use `from` when a name matches several)."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/meeting/move#date=2027-01-10&name=Samuel%20Okafor&to=2",
+          "description": "Move him to second."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/meeting/move#id=e5f7a9b1-c3d5-4e7f-9a1b-3c5d7e9f1a2b&from=4&to=1",
+          "description": "Move the fourth item to the top."
+        }
+      ]
+    },
+    {
+      "action": "meeting/status",
+      "url": "https://leadershiptracker.app/open/meeting/status",
+      "group": "meetings",
+      "summary": "Record that a speaker or prayer giver accepted, declined, or is pending again.",
+      "opens": "`declined`: the app's decline sheet with the reason filled in (Cancel there changes nothing). `accepted` or `pending`: a confirm sheet. Moving off declined clears the old decline reason, as in the app.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "type": "id",
+          "description": "The meeting's `id` from `programs.json`. Wins over `date`."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "description": "The meeting date. With neither `id` nor `date`, the leader picks from the upcoming meetings."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The meeting's start time, when several meetings share a date (stake conference)."
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "text",
+          "description": "The meeting's label (\"Adult Session\"), when several share a date. Matched word by word."
+        },
+        {
+          "name": "name",
+          "required": false,
+          "requiredWhen": "`name` or `role`",
+          "ifMissing": "linkIncomplete",
+          "type": "name",
+          "description": "A speaker or prayer giver in this meeting."
+        },
+        {
+          "name": "role",
+          "required": false,
+          "requiredWhen": "`name` or `role`",
+          "ifMissing": "linkIncomplete",
+          "type": "keyword",
+          "values": [
+            "opening",
+            "closing"
+          ],
+          "description": "A prayer, by which one. Wins over `name`."
+        },
+        {
+          "name": "status",
+          "required": true,
+          "ifMissing": "linkIncomplete",
+          "type": "keyword",
+          "values": [
+            "accepted",
+            "declined",
+            "pending"
+          ],
+          "description": "The new status."
+        },
+        {
+          "name": "reason",
+          "required": false,
+          "type": "text",
+          "description": "`declined`: why. Private; it never prints."
+        }
+      ],
+      "notes": [
+        "Someone who both speaks and prays in the meeting: the leader picks which.",
+        "Two different people matching the name: asks for the full name.",
+        "Already that status, nobody by that name, or nobody giving that prayer: says so."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/meeting/status#date=2027-01-10&name=Samuel%20Okafor&status=accepted",
+          "description": "He accepted."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/meeting/status#date=2027-01-10&role=closing&status=declined&reason=Out%20of%20town",
+          "description": "The closing prayer declined."
+        }
+      ]
+    },
+    {
+      "action": "meeting/prayer",
+      "url": "https://leadershiptracker.app/open/meeting/prayer",
+      "group": "meetings",
+      "summary": "Set the opening or closing prayer.",
+      "opens": "No one giving it yet: a confirm sheet that sets it. Someone giving it: the app's Replace sheet with the new person filled in (the outgoing person stays searchable, with an optional final note). Confirm saves.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "type": "id",
+          "description": "The meeting's `id` from `programs.json`. Wins over `date`."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "description": "The meeting date. With neither `id` nor `date`, the leader picks from the upcoming meetings."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The meeting's start time, when several meetings share a date (stake conference)."
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "text",
+          "description": "The meeting's label (\"Adult Session\"), when several share a date. Matched word by word."
+        },
+        {
+          "name": "which",
+          "required": true,
+          "ifMissing": "linkIncomplete",
+          "type": "keyword",
+          "values": [
+            "opening",
+            "closing"
+          ],
+          "description": "Which prayer (`invocation` and `benediction` in `programs.json`)."
+        },
+        {
+          "name": "name",
+          "required": true,
+          "ifMissing": "linkIncomplete",
+          "type": "name",
+          "description": "Who gives it (member lookup)."
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "pending",
+            "accepted"
+          ],
+          "default": "pending",
+          "description": "Use `accepted` when the person already said yes."
+        }
+      ],
+      "notes": [
+        "The same person already giving that prayer: says so."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/meeting/prayer#date=2027-01-10&which=closing&name=Ruth%20Delgado&status=accepted",
+          "description": "Ruth Delgado gives the closing prayer and has accepted."
+        }
+      ]
+    },
+    {
+      "action": "meeting/hymn",
+      "url": "https://leadershiptracker.app/open/meeting/hymn",
+      "group": "meetings",
+      "summary": "Set the opening, sacrament or closing hymn.",
+      "opens": "The meeting with a confirm sheet, before and after when a hymn is already set. Confirm saves.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "type": "id",
+          "description": "The meeting's `id` from `programs.json`. Wins over `date`."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "description": "The meeting date. With neither `id` nor `date`, the leader picks from the upcoming meetings."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The meeting's start time, when several meetings share a date (stake conference)."
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "text",
+          "description": "The meeting's label (\"Adult Session\"), when several share a date. Matched word by word."
+        },
+        {
+          "name": "which",
+          "required": true,
+          "ifMissing": "linkIncomplete",
+          "type": "keyword",
+          "values": [
+            "opening",
+            "sacrament",
+            "closing"
+          ],
+          "description": "Which hymn. A meeting with no sacrament hymn (stake meetings) says so for `sacrament`."
+        },
+        {
+          "name": "number",
+          "required": false,
+          "requiredWhen": "`number` or `title`",
+          "ifMissing": "linkIncomplete",
+          "type": "hymnNumber",
+          "description": "The hymn number, looked up in the hymn list for its title. A number not in the list is kept (with `title` if given), with a note."
+        },
+        {
+          "name": "title",
+          "required": false,
+          "requiredWhen": "`number` or `title`",
+          "ifMissing": "linkIncomplete",
+          "type": "text",
+          "description": "Alone: looked up in the hymn list for its number (capitals ignored, curly and straight apostrophes alike, spaces collapsed); a title the list doesn't know changes nothing and says why. With a number that isn't in the list: its title."
+        }
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/meeting/hymn#date=2027-01-10&which=closing&number=2",
+          "description": "Closing hymn 2."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/meeting/hymn#date=2027-01-10&which=opening&title=Come%2C%20Come%2C%20Ye%20Saints",
+          "description": "Opening hymn by title."
+        }
+      ]
+    },
+    {
+      "action": "meeting/details",
+      "url": "https://leadershiptracker.app/open/meeting/details",
+      "group": "meetings",
+      "summary": "Change the meeting's information: presiding, conducting, music, visitors, start time, label.",
+      "opens": "The meeting with a confirm sheet listing each change as before and after. Confirm saves.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "type": "id",
+          "description": "The meeting's `id` from `programs.json`. Wins over `date`."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "description": "The meeting date. With neither `id` nor `date`, the leader picks from the upcoming meetings."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The meeting's start time, when several meetings share a date (stake conference)."
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "text",
+          "description": "The meeting's label (\"Adult Session\"), when several share a date. Matched word by word."
+        },
+        {
+          "name": "presiding",
+          "required": false,
+          "type": "text",
+          "description": "Who presides."
+        },
+        {
+          "name": "conducting",
+          "required": false,
+          "type": "text",
+          "description": "Who conducts."
+        },
+        {
+          "name": "organist",
+          "required": false,
+          "type": "text",
+          "description": "The organist."
+        },
+        {
+          "name": "musicLeader",
+          "required": false,
+          "type": "text",
+          "description": "The music leader."
+        },
+        {
+          "name": "visiting",
+          "required": false,
+          "type": "text",
+          "description": "Visiting authorities."
+        },
+        {
+          "name": "newTime",
+          "required": false,
+          "type": "time",
+          "description": "The new start time. Named `newTime` because `time` picks the meeting."
+        },
+        {
+          "name": "newLabel",
+          "required": false,
+          "type": "text",
+          "description": "The new label. A blank one is never written."
+        }
+      ],
+      "notes": [
+        "Give at least one change; without one the sheet says the link didn't say what to change."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/meeting/details#date=2027-01-10&conducting=Brother%20Reyes&organist=Emily%20Carter",
+          "description": "Set who conducts and the organist."
+        }
+      ]
+    },
+    {
+      "action": "meeting/business",
+      "url": "https://leadershiptracker.app/open/meeting/business",
+      "group": "meetings",
+      "summary": "Add a business item or announcement to a meeting.",
+      "opens": "The meeting with a confirm sheet showing a short summary of the item. Confirm adds it, as the agenda's \"+ Add item\" does.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "type": "id",
+          "description": "The meeting's `id` from `programs.json`. Wins over `date`."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "description": "The meeting date. With neither `id` nor `date`, the leader picks from the upcoming meetings."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The meeting's start time, when several meetings share a date (stake conference)."
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "text",
+          "description": "The meeting's label (\"Adult Session\"), when several share a date. Matched word by word."
+        },
+        {
+          "name": "type",
+          "required": true,
+          "ifMissing": "linkIncomplete",
+          "type": "keyword",
+          "values": [
+            "announcement",
+            "businessNote",
+            "release",
+            "sustaining",
+            "baptism",
+            "babyBlessing",
+            "advancement",
+            "stakeBusiness"
+          ],
+          "description": "The kind of item (see the table). Only the types the unit's agenda has."
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "text",
+          "description": "`announcement`, `businessNote`, `stakeBusiness`: the title."
+        },
+        {
+          "name": "text",
+          "required": false,
+          "type": "text",
+          "description": "`announcement`, `businessNote`, `stakeBusiness`: the text."
+        },
+        {
+          "name": "name",
+          "required": false,
+          "type": "name",
+          "description": "`release` (the person being released), `sustaining`, `baptism`, `advancement`: the person."
+        },
+        {
+          "name": "calling",
+          "required": false,
+          "type": "text",
+          "description": "`release`, `sustaining`: the calling title. Also narrows the match to a calling in progress."
+        },
+        {
+          "name": "organization",
+          "required": false,
+          "type": "text",
+          "description": "`release`, `sustaining`: the organization."
+        },
+        {
+          "name": "thanks",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "yes",
+            "no"
+          ],
+          "default": "yes",
+          "description": "`release`: release with a vote of thanks."
+        },
+        {
+          "name": "child",
+          "required": false,
+          "type": "name",
+          "description": "`babyBlessing`: the child."
+        },
+        {
+          "name": "parents",
+          "required": false,
+          "type": "text",
+          "description": "`babyBlessing`: the parents."
+        },
+        {
+          "name": "from",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "deacon",
+            "teacher",
+            "priest"
+          ],
+          "description": "`advancement`: the current office. Left out: no prior office."
+        },
+        {
+          "name": "to",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "deacon",
+            "teacher",
+            "priest"
+          ],
+          "description": "`advancement`: the new office."
+        }
+      ],
+      "tables": [
+        {
+          "title": "Business types",
+          "columns": [
+            "`type`",
+            "Fields (required in bold)",
+            "Units",
+            "Stored in `programs.json` under"
+          ],
+          "rows": [
+            [
+              "`announcement`",
+              "`title` or `text` (at least one), both allowed",
+              "Ward and stake",
+              "`meetingBusiness.announcements`"
+            ],
+            [
+              "`businessNote`",
+              "`title` or `text` (at least one), both allowed",
+              "Ward and stake",
+              "`meetingBusiness.businessNotes`"
+            ],
+            [
+              "`stakeBusiness`",
+              "`title` or `text` (at least one), both allowed",
+              "Stake",
+              "`meetingBusiness.stakeBusiness`"
+            ],
+            [
+              "`release`",
+              "**`name`**, `calling`, `organization`, `thanks`",
+              "Ward and stake",
+              "`meetingBusiness.releases`"
+            ],
+            [
+              "`sustaining`",
+              "**`name`**, `calling`, `organization`",
+              "Ward and stake",
+              "`meetingBusiness.sustainings`"
+            ],
+            [
+              "`baptism`",
+              "**`name`**",
+              "Ward",
+              "`meetingBusiness.baptisms`"
+            ],
+            [
+              "`babyBlessing`",
+              "**`child`**, `parents`",
+              "Ward",
+              "`meetingBusiness.babyBlessings`"
+            ],
+            [
+              "`advancement`",
+              "**`name`**, `from`, `to`",
+              "Ward",
+              "`meetingBusiness.youngMenAdvancements`"
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "A required field left out makes the link incomplete (for the three text types, `title` and `text` both left out).",
+        "A type the unit's agenda doesn't have (stake business in a ward; baptisms, baby blessings and advancements in a stake) says so. An advancement to `elder` or `highPriest` (or from `elder`) says Melchizedek Priesthood ordinations go on the stake report.",
+        "A `release`, `sustaining`, `baptism`, `babyBlessing` or `advancement` that matches a work item in progress (by `name`, or `child`; for a release, the person being released; `calling` narrows a release or sustaining) is linked to that work item and filled in from it, so the link's other fields are not used. The calling rules apply: a release only after the person was released in person, a sustaining only while the item is waiting on sustaining, never when it is on a stake report.",
+        "Already on another meeting's agenda: \"... is already on the <date> agenda\", with Open that meeting. Already on this one: says so. Several work items matching: asks for the full name.",
+        "No work item matching: a plain item from the link's fields."
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/meeting/business#date=2027-01-10&type=announcement&title=Ward%20temple%20night&text=Thursday%20at%207%20PM",
+          "description": "An announcement."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/meeting/business#date=2027-01-17&type=sustaining&name=Maria%20Alvarez&calling=Primary%20Teacher",
+          "description": "A sustaining, linked to her calling in progress."
+        },
+        {
+          "url": "https://leadershiptracker.app/open/meeting/business#date=2027-01-17&type=release&name=Grace%20Whitfield&calling=Primary%20Teacher&thanks=yes",
+          "description": "A release with a vote of thanks."
+        }
+      ]
+    },
+    {
+      "action": "meeting/agenda",
+      "url": "https://leadershiptracker.app/open/meeting/agenda",
+      "group": "meetings",
+      "summary": "Print or share a meeting's agenda.",
+      "opens": "The agenda's Open, Print, Share and Download dialog. Works on past meetings too, since printing saves nothing.",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "type": "id",
+          "description": "The meeting's `id` from `programs.json`. Wins over `date`."
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "date",
+          "description": "The meeting date. With neither `id` nor `date`, the leader picks from the upcoming meetings."
+        },
+        {
+          "name": "time",
+          "required": false,
+          "type": "time",
+          "description": "The meeting's start time, when several meetings share a date (stake conference)."
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "text",
+          "description": "The meeting's label (\"Adult Session\"), when several share a date. Matched word by word."
+        },
+        {
+          "name": "speakerTimes",
+          "required": false,
+          "type": "keyword",
+          "values": [
+            "yes",
+            "no"
+          ],
+          "default": "this phone's last choice",
+          "description": "Whether to show each speaker's length. Applies to this print only and doesn't change the phone's remembered choice."
+        }
+      ],
+      "examples": [
+        {
+          "url": "https://leadershiptracker.app/open/meeting/agenda#date=2027-01-10&speakerTimes=yes",
+          "description": "Print the agenda with speaker lengths."
+        }
+      ]
+    }
+  ]
+}

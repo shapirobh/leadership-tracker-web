@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leadership Tracker: Field Guide for AI Assistants</title>
+    <meta name="description" content="How an AI assistant reads the Leadership Tracker data files in a unit's Google Drive folder, works out what the app shows, and gives the leader links to make changes.">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 720px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.6;
+            color: #333;
+        }
+        h1 { font-size: 1.5rem; }
+        h2 { font-size: 1.2rem; margin-top: 1.5rem; }
+        h3 { font-size: 1.05rem; margin-top: 1.25rem; }
+        .updated { color: #666; font-size: 0.9rem; }
+        code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; background: #f3f3f3; padding: 0 0.2em; border-radius: 3px; }
+        pre { background: #f6f6f6; padding: 0.75rem 1rem; overflow-x: auto; border-radius: 4px; font-size: 0.85rem; line-height: 1.45; }
+        pre code { background: none; padding: 0; }
+        table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; font-size: 0.92rem; }
+        th, td { border: 1px solid #ddd; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+        th { background: #f6f6f6; }
+        .box { background: #f4f6fb; border-left: 4px solid #1a73e8; padding: 0.5rem 1rem; border-radius: 4px; margin: 1rem 0; }
+        .app { color: #666; font-size: 0.85rem; }
+        ul, ol { padding-left: 1.25rem; }
+        li { margin-bottom: 0.35rem; }
+    </style>
+</head>
+<body>
+    <h1>Leadership Tracker: Field Guide for AI Assistants</h1>
+    <p class="updated">Last updated: December 29, 2026. Describes Leadership Tracker 0.2.24 and later.</p>
+
+    <p>This page is for an AI assistant (Gemini, ChatGPT, Claude or another) that a ward or stake leader of The Church of Jesus Christ of Latter-day Saints has connected to their Google Drive. Leadership Tracker is a phone app that a bishopric or stake presidency uses to track callings, interviews and meeting agendas. Its data lives in a Google Drive folder the leaders share. With this guide you can read those files, answer the leader's questions the way the app would, and give the leader links that open the app with a change filled in.</p>
+
+    <div class="box">
+        <p><strong>The short version</strong></p>
+        <ul>
+            <li>Read the files; never edit them. Changes happen only through links, and a link only fills in the app: nothing is saved until the leader taps Save or Confirm.</li>
+            <li>Skip every record whose <code>deletedAt</code> is set. Use the <code>-archive</code> files only for history.</li>
+            <li>Appointment dates and times are building time, in <code>config.unitTimeZone</code>. Show them as stored; never convert them.</li>
+            <li>Needs scheduling, past due, missed and a calling's current step are worked out, not stored. <a href="#rules">Section 5</a> gives the app's rules.</li>
+            <li>Use record <code>id</code>s in links. Never text or email members yourself, and keep their phone numbers and email addresses private.</li>
+            <li>Link formats: <a href="https://leadershiptracker.app/links/">leadershiptracker.app/links</a>.</li>
+        </ul>
+    </div>
+
+    <h2>Contents</h2>
+    <ol>
+        <li><a href="#files">What the files are</a></li>
+        <li><a href="#read-only">Read only</a></li>
+        <li><a href="#records">Record kinds and their fields</a></li>
+        <li><a href="#skip">Records to skip</a></li>
+        <li><a href="#rules">Values the app works out</a></li>
+        <li><a href="#time">Time</a></li>
+        <li><a href="#cant">What links can't do</a></li>
+        <li><a href="#hymns">Hymns</a></li>
+        <li><a href="#versions">Versions</a></li>
+        <li><a href="#help">How to help a leader</a> (including the unit's interview times)</li>
+        <li><a href="#link-reference">The link reference</a></li>
+    </ol>
+    <p>Then: <a href="#questions">Common questions and where the answers come from</a>.</p>
+    <p class="app">Notes in this style, such as "(app: <code>deriveStatus</code>)", name the function in the app's source that a rule is written from, so the guide can be checked against the code.</p>
+
+    <!-- ============================================================ -->
+    <h2 id="files">1. What the files are</h2>
+    <p>The unit's folder holds eight files with these exact names. The leader's setup message gives you the folder's link.</p>
+    <table>
+        <tr><th>File</th><th>What it holds</th><th>Shape</th></tr>
+        <tr><td><code>config.json</code></td><td>The unit's settings</td><td>One object</td></tr>
+        <tr><td><code>members.json</code></td><td>The member list the leaders imported</td><td>One object</td></tr>
+        <tr><td><code>interviews.json</code></td><td>Recurring interviews, one-time interviews and calendar events</td><td>Store file</td></tr>
+        <tr><td><code>interviews-archive.json</code></td><td>Archived interviews</td><td>Store file</td></tr>
+        <tr><td><code>callings.json</code></td><td>Callings and other work items (advancements, baby blessings, baptisms, Melchizedek ordinations) in progress, recently finished, or declined</td><td>Store file</td></tr>
+        <tr><td><code>callings-archive.json</code></td><td>Archived callings and work items</td><td>Store file</td></tr>
+        <tr><td><code>programs.json</code></td><td>Meetings (agendas)</td><td>Store file</td></tr>
+        <tr><td><code>programs-archive.json</code></td><td>Archived meetings</td><td>Store file</td></tr>
+    </table>
+    <p>Each of the six store files is one JSON object:</p>
+<pre><code>{
+  "about": "Leadership Tracker data for one ward or stake. Field guide for AI assistants: https://leadershiptracker.app/ai",
+  "schemaVersion": 1,
+  "records": [ ... ],
+  "changeLog": [ ... ]
+}</code></pre>
+    <ul>
+        <li><code>about</code> points to this guide. A file not yet saved by version 0.2.24 or later may not have it.</li>
+        <li><code>records</code> is the data: one object per interview, event, calling or meeting.</li>
+        <li><code>changeLog</code> is the app's own record of recent edits (the values written and the writer's Google account ID), kept for a few minutes so the app can tell when two leaders edited at once. <strong>Ignore it.</strong> It is not the current data, and it can hold old values.</li>
+    </ul>
+    <p><code>config.json</code> and <code>members.json</code> are single objects, not <code>{ records }</code>. Once saved by 0.2.24 or later they also start with <code>about</code>.</p>
+    <p>Everything else in the leader's Drive (meeting minutes, notes, other documents) is the leader's own, not Leadership Tracker data. It can be useful context, but the app's state is only in these eight files. If the same file name appears twice in the folder, use the copy that has records; if both do, or you find files for more than one unit (compare <code>config.organizationName</code>), ask the leader which to use.</p>
+
+    <!-- ============================================================ -->
+    <h2 id="read-only">2. Read only</h2>
+    <p>Never create, edit, rename, move or delete anything in the unit's folder, even if your tools allow it. Several leaders' phones edit these files; the app merges their edits and keeps the unit's Google Calendar in step. A direct edit can be overwritten, can damage the files for every leader, or can leave the calendar wrong.</p>
+    <p>To change something, give the leader a link (<a href="#help">section 10</a> and the <a href="https://leadershiptracker.app/links/">link reference</a>). Tapping it opens the app on the right screen with the change filled in. The app syncs first, shows the current state, and saves nothing until the leader taps Save or Confirm, so a link written from slightly old data is caught there.</p>
+
+    <!-- ============================================================ -->
+    <h2 id="records">3. Record kinds and their fields</h2>
+    <p>Keyword values (<code>"president"</code>, <code>"awaiting_interview"</code>, <code>"oneTime"</code>) are English in every language the app supports; names, titles and notes are free text in any language. An empty value is <code>""</code> or <code>null</code>, and a missing optional field means the same. A newer version of the app may add fields or kinds this page doesn't list: ignore them rather than guess.</p>
+
+    <h3 id="common-fields">3.1 Fields every record has</h3>
+    <table>
+        <tr><th>Field</th><th>Meaning</th></tr>
+        <tr><td><code>id</code></td><td>The record's ID. Use it exactly as written. Most are UUIDs such as <code>4f1c9a2e-7b3d-4c1a-9e2f-6a1b2c3d4e5f</code>; records imported from older history can have other forms.</td></tr>
+        <tr><td><code>schemaVersion</code></td><td>Always <code>1</code> today.</td></tr>
+        <tr><td><code>createdBy</code>, <code>createdByEmail</code>, <code>createdDate</code>, <code>modifiedBy</code>, <code>modifiedByEmail</code>, <code>modifiedDate</code></td><td>Who created and last changed the record (Google account ID and email) and when (UTC timestamps).</td></tr>
+        <tr><td><code>editingBy</code>, <code>editingByEmail</code>, <code>editingByName</code>, <code>editingSince</code></td><td>A leader who had the record open. Advisory only; ignore it for answers.</td></tr>
+        <tr><td><code>deletedAt</code>, <code>deleteReason</code>, <code>deletedBy</code>, <code>lifecycleAt</code></td><td>Set on a deleted or moved record (a tombstone). See <a href="#skip">section 4</a>.</td></tr>
+    </table>
+
+    <h3 id="leaders">3.2 Leaders</h3>
+    <p>Who an appointment is with (<code>assignee</code>, <code>assignedTo</code>, <code>rotation</code>) uses these values. The app's labels depend on <code>config.organizationType</code>. The leaders' names are in <code>config.leaderNames</code>. Ignore the stored <code>config.leaderRoles</code>: the app replaces it with the labels below whenever it reads the file.</p>
+    <table>
+        <tr><th>Value</th><th>Ward label</th><th>Stake label</th><th>Notes</th></tr>
+        <tr><td><code>president</code></td><td>Bishop</td><td>President</td><td></td></tr>
+        <tr><td><code>firstCounselor</code></td><td>1st Counselor</td><td>1st Counselor</td><td></td></tr>
+        <tr><td><code>secondCounselor</code></td><td>2nd Counselor</td><td>2nd Counselor</td><td></td></tr>
+        <tr><td><code>anyCounselor</code></td><td colspan="2">Either Counselor</td><td>Whichever counselor is available.</td></tr>
+        <tr><td><code>anyBishopric</code></td><td colspan="2">Any</td><td>Any one member of the bishopric or presidency.</td></tr>
+        <tr><td><code>presidency</code></td><td>Bishopric</td><td>Presidency</td><td>Events only: the whole group (a bishopric meeting).</td></tr>
+        <tr><td><code>none</code></td><td colspan="2">None</td><td>Events only: attributed to nobody.</td></tr>
+        <tr><td><code>null</code></td><td colspan="2">(not chosen yet)</td><td></td></tr>
+    </table>
+    <p><strong>One leader's list.</strong> When the leader asks about one person's appointments ("the bishop's"), the app's leader filter counts an item for that leader when its value is that leader, <code>anyBishopric</code> or <code>presidency</code>; <code>anyCounselor</code> counts for both counselors; <code>none</code> and <code>null</code> count for nobody. <span class="app">(app: <code>assigneeMatchesRole</code>)</span></p>
+    <p><strong>Who recorded or conducted a step</strong> (<code>completedByRole</code> on a calling's steps) uses a wider set: <code>bishopOrPresident</code>, <code>firstCounselor</code>, <code>secondCounselor</code>, <code>executiveSecretary</code>, <code>clerk</code>. On a one-time interview, <code>completedByRole</code> uses <code>president</code>, <code>firstCounselor</code> or <code>secondCounselor</code>.</p>
+
+    <h3 id="config">3.3 <code>config.json</code>: the unit's settings</h3>
+    <table>
+        <tr><th>Field</th><th>Meaning</th></tr>
+        <tr><td><code>organizationName</code></td><td>The ward's or stake's name.</td></tr>
+        <tr><td><code>organizationType</code></td><td><code>"ward"</code> or <code>"stake"</code>. Decides the leader labels, which calling steps exist, and which work-item kinds the unit has.</td></tr>
+        <tr><td><code>leaderNames</code></td><td><code>{ president, firstCounselor, secondCounselor }</code>: the leaders' full names (may be blank).</td></tr>
+        <tr><td><code>stakePresidencyNames</code></td><td>Ward only: the stake presidency's names, offered as who presides at a meeting.</td></tr>
+        <tr><td><code>unitTimeZone</code></td><td>The building's time zone (IANA, such as <code>"America/Denver"</code>), or <code>""</code>. See <a href="#time">section 6</a>.</td></tr>
+        <tr><td><code>interviewTimes</code></td><td>The days and times the unit holds interviews. See <a href="#interview-times">section 10.2</a>.</td></tr>
+        <tr><td><code>commonInterviewReasons</code></td><td>The unit's usual reasons for a one-time interview (such as "Temple Recommend Interview").</td></tr>
+        <tr><td><code>defaultInterviewDurationMinutes</code></td><td>The length used when an appointment's <code>durationMinutes</code> is <code>0</code>.</td></tr>
+        <tr><td><code>defaultInterviewCadenceMonths</code></td><td>The starting cadence for a new recurring interview.</td></tr>
+        <tr><td><code>workflowRequirements</code></td><td>The unit's calling step switches: <code>leadership</code>, <code>governmentCertifications</code>, <code>bishop</code>, <code>highCouncil</code>, <code>interview</code>, <code>sustaining</code>, <code>settingApart</code>, <code>lcrUpdate</code>, <code>youthProtection</code> (each <code>true</code> or <code>false</code>). They apply to the <code>calling</code> kind only. See <a href="#calling-step">5.5</a>.</td></tr>
+        <tr><td><code>autoCompleteInterviews</code>, <code>autoCompleteInterviewsSince</code></td><td>Whether past interviews complete themselves, and since when (UTC). See <a href="#missed">5.3</a>.</td></tr>
+        <tr><td><code>interviewCalendarId</code>, <code>interviewCalendarName</code></td><td>The Google Calendar the app writes appointments to (<code>""</code> when none is linked). Check it for clashes before suggesting a time.</td></tr>
+        <tr><td><code>meetingLabel</code>, <code>meetingTemplates</code>, <code>defaultMeetingTemplateId</code></td><td>The default meeting name, and the unit's meeting templates (<code>{ id, name, meetingLabel, pattern }</code>). A new-meeting link names a template by its <code>name</code>.</td></tr>
+    </table>
+    <p>The other fields (message templates, reminder settings, calendar colors and title prefixes, retention, business order, the sacrament statement, and so on) are settings the app uses itself; you don't need them to answer questions.</p>
+
+    <h3 id="members">3.4 <code>members.json</code>: the member list</h3>
+    <p>Imported by a leader from a Church report. It is reference data, not records: no <code>id</code>, no tombstones. Each import replaces it whole.</p>
+<pre><code>{
+  "about": "...",
+  "schemaVersion": 1,
+  "members": [ { "name": "Rosa Maria Delgado", "phone": "...", "email": "...", "age": 34 } ],
+  "names": [ "Rosa Maria Delgado", ... ],
+  "hasContacts": true,
+  "importedDate": "2026-11-02T21:40:11.003Z",
+  "importedBy": "...",
+  "importedByEmail": "..."
+}</code></pre>
+    <ul>
+        <li><code>name</code> is "First [Middle] Last". Two members can share a name; they are separate entries.</li>
+        <li><code>phone</code> and <code>email</code> are present only when the imported report had contact columns (<code>hasContacts</code>). <code>age</code> is present only when it had an Age column: whole years, and <code>0</code> means under one year old.</li>
+        <li>A record's <code>contactName</code> (and <code>previousHolderContactName</code>, <code>recommendedByContactName</code> and similar) holds the exact member-list name the record is linked to, when a leader picked one. The display name (<code>individualName</code>, <code>name</code>) may be shorter ("Rosa Delgado").</li>
+        <li><strong>Contact details are private.</strong> See <a href="#privacy">section 10.4</a>.</li>
+    </ul>
+
+    <h3 id="interviews">3.5 <code>interviews.json</code>: interviews and events</h3>
+    <p>Three kinds of record share this file. Tell them apart by <code>kind</code>:</p>
+    <table>
+        <tr><th><code>kind</code></th><th>Record</th></tr>
+        <tr><td>(no <code>kind</code> field)</td><td>Recurring interview: one person, interviewed every few months</td></tr>
+        <tr><td><code>"oneTime"</code></td><td>One-time interview</td></tr>
+        <tr><td><code>"event"</code></td><td>A plain calendar event (a meeting or activity), with no workflow</td></tr>
+    </table>
+
+    <h4>Recurring interview</h4>
+    <table>
+        <tr><th>Field</th><th>Meaning</th></tr>
+        <tr><td><code>individualName</code>, <code>contactName</code></td><td>The person, and their member-list link.</td></tr>
+        <tr><td><code>interviewType</code></td><td>What the interview is (free text, such as "Youth interview").</td></tr>
+        <tr><td><code>cadenceMonths</code></td><td>Months between interviews.</td></tr>
+        <tr><td><code>anchorDate</code></td><td>The first due month, <code>YYYY-MM</code>.</td></tr>
+        <tr><td><code>rotation</code></td><td>One value (always the same leader) or two (alternating), from <code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code>, <code>anyCounselor</code>.</td></tr>
+        <tr><td><code>slots</code></td><td>One entry per cycle (below).</td></tr>
+    </table>
+    <p><strong>The pending slot</strong> is the current cycle: among the slots with <code>status</code> <code>"pending"</code>, the one with the lowest <code>slotIndex</code>. Completed slots are history. Completing a cycle creates the next pending slot. Every rule about a recurring interview reads its pending slot.</p>
+    <table>
+        <tr><th>Slot field</th><th>Meaning</th></tr>
+        <tr><td><code>slotId</code>, <code>slotIndex</code></td><td>The slot's ID and its place in the sequence.</td></tr>
+        <tr><td><code>dueDate</code></td><td>The <strong>due month</strong>, <code>YYYY-MM</code> (a month, not a day). Booking never changes it.</td></tr>
+        <tr><td><code>scheduledDate</code>, <code>scheduledTime</code></td><td>The booked appointment (<code>YYYY-MM-DD</code> and <code>HH:mm</code>), or <code>null</code> / <code>""</code> when not booked.</td></tr>
+        <tr><td><code>durationMinutes</code></td><td>Length; <code>0</code> means the unit default.</td></tr>
+        <tr><td><code>assignedTo</code>, <code>assignedToOverridden</code></td><td>The planned leader, and whether it was changed by hand for this cycle. A completed <code>anyCounselor</code> slot holds the counselor who actually met.</td></tr>
+        <tr><td><code>status</code></td><td><code>"pending"</code> or <code>"completed"</code>.</td></tr>
+        <tr><td><code>completedDate</code>, <code>notes</code></td><td>When it was completed, and a note.</td></tr>
+        <tr><td><code>autoCompleted</code>, <code>autoCompletedDate</code>, <code>autoCompleteUndone</code></td><td>Completed by the app's auto-complete, not confirmed by a person; the phone's date it happened; and whether a leader undid it. See <a href="#missed">5.3</a>.</td></tr>
+        <tr><td><code>calendarEventId</code>, <code>calendarEventKey</code>, <code>calendarAdopted</code></td><td>The app's Google Calendar event, and (<code>calendarAdopted</code>) what the appointment was before someone moved the event in Google Calendar. The slot's date and time already show the new values.</td></tr>
+        <tr><td><code>reminderSent</code>, <code>schedulingRequestSent</code></td><td>The last reminder and the last "ask to schedule" message. See <a href="#stamps">the stamps</a> below.</td></tr>
+    </table>
+
+    <h4>One-time interview (<code>"kind": "oneTime"</code>)</h4>
+    <table>
+        <tr><th>Field</th><th>Meaning</th></tr>
+        <tr><td><code>individualName</code>, <code>contactName</code></td><td>The person, and their member-list link.</td></tr>
+        <tr><td><code>reason</code></td><td>Free text, often one of <code>config.commonInterviewReasons</code>.</td></tr>
+        <tr><td><code>scheduledDate</code>, <code>scheduledTime</code>, <code>durationMinutes</code></td><td>The appointment, or <code>null</code> / <code>""</code> when not booked yet. Length <code>0</code> means the unit default. Once completed by hand, these hold when it was marked done; an auto-completion keeps the original appointment.</td></tr>
+        <tr><td><code>assignee</code></td><td>The leader (<code>president</code>, <code>firstCounselor</code>, <code>secondCounselor</code>, <code>anyCounselor</code>, <code>anyBishopric</code>).</td></tr>
+        <tr><td><code>description</code></td><td>Notes about the appointment (also the calendar event's notes).</td></tr>
+        <tr><td><code>status</code></td><td><code>"scheduled"</code> means <strong>not completed</strong>, whether or not it has a date. <code>"completed"</code> means done. There is no stored "missed".</td></tr>
+        <tr><td><code>completedDate</code>, <code>completedByRole</code>, <code>completionNote</code></td><td>When it happened, who conducted it, and the outcome note.</td></tr>
+        <tr><td><code>autoCompleted</code>, <code>autoCompletedDate</code>, <code>autoCompleteUndone</code>, <code>calendarEventId</code>, <code>calendarEventKey</code>, <code>calendarAdopted</code>, <code>reminderSent</code>, <code>schedulingRequestSent</code></td><td>As on a recurring slot.</td></tr>
+    </table>
+    <p>Example (made-up data): this one is waiting for a date, because <code>status</code> is <code>"scheduled"</code> and <code>scheduledDate</code> is <code>null</code>.</p>
+<pre><code>{
+  "schemaVersion": 1,
+  "kind": "oneTime",
+  "id": "b3e1c5d2-8a4f-4e6b-9c7d-2f1a0e9b8c71",
+  "individualName": "Rosa Delgado",
+  "contactName": "Rosa Maria Delgado",
+  "reason": "Temple Recommend Interview",
+  "scheduledDate": null,
+  "scheduledTime": "",
+  "durationMinutes": 15,
+  "assignee": "president",
+  "description": "",
+  "status": "scheduled",
+  "completedDate": null,
+  "completedByRole": null,
+  "completionNote": "",
+  "calendarEventId": null,
+  "calendarEventKey": null,
+  "createdDate": "2026-12-20T03:14:07.512Z",
+  "modifiedDate": "2026-12-20T03:14:07.512Z",
+  "deletedAt": null
+}</code></pre>
+
+    <h4>Event (<code>"kind": "event"</code>)</h4>
+    <p><code>title</code>, <code>scheduledDate</code>, <code>scheduledTime</code>, <code>durationMinutes</code>, <code>assignee</code> (any value in <a href="#leaders">3.2</a>, including <code>presidency</code> and <code>none</code>), <code>description</code>, <code>calendarEventId</code>, <code>calendarEventKey</code>, <code>calendarAdopted</code>. An event always has a date and time. It has no status: it is never completed, missed or waiting for a date, and it drops off the app's Schedule once it has ended (start plus length; an event with no time ends at the end of its day). Events are never archived; the app deletes them after the retention period.</p>
+
+    <h4 id="stamps">The reminder and "ask to schedule" stamps</h4>
+    <p>These sit on a one-time interview, on a recurring interview's pending slot, and on a calling's <code>interview</code> and <code>release</code> steps. Only the latest tap is kept. The app can't know whether the message was actually sent; a stamp means a leader opened the message to send it.</p>
+    <table>
+        <tr><th>Stamp</th><th>Fields</th><th>When it counts</th></tr>
+        <tr><td><code>reminderSent</code>: an appointment reminder</td><td><code>at</code> (UTC), <code>by</code>, <code>byName</code>, <code>byRole</code>, <code>channel</code> (<code>"text"</code> or <code>"email"</code>), <code>forDate</code>, <code>forTime</code></td><td>Only while <code>forDate</code> and <code>forTime</code> equal the current appointment. Otherwise it was for an earlier time.</td></tr>
+        <tr><td><code>schedulingRequestSent</code>: the "ask to schedule" message</td><td><code>at</code>, <code>by</code>, <code>byName</code>, <code>byRole</code>, <code>channel</code>, <code>forName</code></td><td>Only while <code>forName</code> names this item's person: their <code>contactName</code> if set, otherwise their name, trimmed, with runs of spaces made single, in lowercase. Otherwise the person is "not asked yet". <span class="app">(app: <code>isAsked</code>, <code>requestPersonKey</code>)</span></td></tr>
+    </table>
+    <p>The app shows a counted request as "Asked [when] by [who] ([text or email])", and no counted request as "Not asked yet". An ask isn't cleared when the appointment is booked.</p>
+
+    <h3 id="callings">3.6 <code>callings.json</code>: callings and other work items</h3>
+    <p>The Callings feature tracks five kinds of work item, all in this file, told apart by <code>kind</code> (a missing <code>kind</code> means <code>"calling"</code>):</p>
+    <table>
+        <tr><th><code>kind</code></th><th>App label</th><th>Units</th><th>Steps, in order</th></tr>
+        <tr><td><code>calling</code></td><td>Calling</td><td>Ward and stake</td><td><code>leadership</code>, <code>governmentCertifications</code>, <code>bishop</code> (stake only), <code>highCouncil</code> (stake only), <code>interview</code>, <code>release</code>, <code>sustaining</code>, <code>settingApart</code>, <code>lcrUpdate</code>, <code>youthProtection</code>. Which are required: <a href="#calling-step">5.5</a>.</td></tr>
+        <tr><td><code>advancement</code></td><td>Priesthood Advancement</td><td>Ward</td><td><code>leadership</code>, <code>interview</code>, <code>sustaining</code> (added to a meeting's agenda), <code>lcrUpdate</code>. All required.</td></tr>
+        <tr><td><code>babyBlessing</code></td><td>Baby Blessing</td><td>Ward</td><td><code>leadership</code> (optional), <code>interview</code> (optional: meeting with the parents), <code>sustaining</code> (added to a meeting's agenda), <code>lcrUpdate</code>.</td></tr>
+        <tr><td><code>baptism</code></td><td>Baptism</td><td>Ward</td><td><code>interview</code>, <code>sustaining</code> (added to a meeting's agenda), <code>lcrUpdate</code>. All required.</td></tr>
+        <tr><td><code>melchizedek</code></td><td>Melchizedek Ordination</td><td>Stake</td><td><code>leadership</code> (stake presidency approval), <code>interview</code>, <code>highCouncil</code>, <code>lcrUpdate</code>. All required.</td></tr>
+    </table>
+    <p class="app">(app: <code>WORKFLOW_TYPE_DEFS</code>, <code>constants/workflowTypes.ts</code>; <code>PHASE_ORDER</code>, <code>services/callings/statusEngine.ts</code>)</p>
+
+    <h4>The item</h4>
+    <table>
+        <tr><th>Field</th><th>Meaning</th></tr>
+        <tr><td><code>individualName</code>, <code>contactName</code></td><td>The person: the candidate, the child, or the person being ordained.</td></tr>
+        <tr><td><code>callingTitle</code>, <code>organization</code>, <code>recommendedBy</code>, <code>recommendedByContactName</code></td><td>Calling kind only.</td></tr>
+        <tr><td><code>ordination</code></td><td><code>{ fromOffice, toOffice }</code> for <code>advancement</code> and <code>melchizedek</code>: <code>deacon</code>, <code>teacher</code>, <code>priest</code>, <code>elder</code>, <code>highPriest</code>; <code>fromOffice</code> <code>""</code> means no prior office.</td></tr>
+        <tr><td><code>blessing</code></td><td><code>{ parents, parentsContactName }</code> for <code>babyBlessing</code>.</td></tr>
+        <tr><td><code>baptismInfo</code></td><td><code>{ date }</code> for <code>baptism</code> (<code>YYYY-MM-DD</code> or <code>""</code>).</td></tr>
+        <tr><td><code>dateRequested</code></td><td>When leadership started it (<code>YYYY-MM-DD</code>).</td></tr>
+        <tr><td><code>status</code></td><td>The current step, kept up to date by the app on every save. See the table below and <a href="#calling-step">5.5</a>.</td></tr>
+    </table>
+
+    <h4>The steps</h4>
+    <table>
+        <tr><th>Step</th><th>Where it's recorded</th><th>Done when</th></tr>
+        <tr><td><code>leadership</code></td><td><code>approvals.leadership</code></td><td><code>approved</code> is <code>true</code> (<code>approvedDate</code>)</td></tr>
+        <tr><td><code>governmentCertifications</code></td><td><code>governmentCertifications</code></td><td><code>status</code> is <code>"active"</code> (<code>confirmedDate</code>). <code>"notApplicable"</code> means the person is under 18, so the step is exempt. <code>"pending"</code> is not done.</td></tr>
+        <tr><td><code>bishop</code></td><td><code>approvals.bishop</code></td><td><code>approved</code> is <code>true</code></td></tr>
+        <tr><td><code>highCouncil</code></td><td><code>approvals.highCouncil</code></td><td><code>approved</code> is <code>true</code></td></tr>
+        <tr><td><code>interview</code></td><td><code>interview</code></td><td><code>accepted</code> is <code>true</code> (<code>completedDate</code>). <code>false</code> means declined; <code>null</code> means not yet.</td></tr>
+        <tr><td><code>release</code></td><td><code>release</code></td><td><code>released</code> is <code>true</code> (<code>releasedDate</code>)</td></tr>
+        <tr><td><code>sustaining</code></td><td><code>sustaining</code></td><td><code>completed</code> is <code>true</code> (<code>sustainedDate</code>)</td></tr>
+        <tr><td><code>settingApart</code></td><td><code>settingApart</code></td><td><code>completed</code> is <code>true</code> (<code>setApartDate</code>; <code>setApartBy</code> is who performed it)</td></tr>
+        <tr><td><code>lcrUpdate</code></td><td><code>lcrUpdate</code></td><td><code>completed</code> is <code>true</code> (<code>completedDate</code>)</td></tr>
+        <tr><td><code>youthProtection</code></td><td><code>youthProtection</code></td><td><code>status</code> is <code>"completed"</code>. <code>"notNeeded"</code> means exempt. <code>"pending"</code> is not done.</td></tr>
+    </table>
+    <p>Every step also has <code>notes</code> and <code>completedByRole</code> (who recorded it; on <code>interview</code> and <code>release</code>, who conducted it). Ignore <code>approvedBy</code>, <code>confirmedBy</code>, <code>completedBy</code> and their <code>...Email</code> fields: the app never writes them.</p>
+    <p><strong>The interview and the release are appointments.</strong> Both carry <code>scheduledDate</code>, <code>scheduledTime</code>, <code>durationMinutes</code> (<code>0</code> means the unit default), <code>assignee</code>, <code>calendarEventId</code>, <code>calendarEventKey</code>, <code>calendarAdopted</code>, <code>reminderSent</code> and <code>schedulingRequestSent</code>, as one-time interviews do. The release also has <code>previousHolder</code> (the person being released; blank means nobody to release), <code>previousHolderContactName</code>, <code>reportedDate</code> (when it was put on a stake Releases and Sustainings report; that isn't completion) and <code>programId</code> (the meeting where the release is announced). <code>sustaining</code> has <code>reportedDate</code> and <code>programId</code> too.</p>
+
+    <h4>Status values</h4>
+    <table>
+        <tr><th><code>status</code></th><th>The app shows</th><th>Waiting on</th></tr>
+        <tr><td><code>awaiting_leadership_approval</code></td><td>Waiting for Leadership Approval</td><td>The bishopric's approval (ward) or the stake presidency's (stake)</td></tr>
+        <tr><td><code>awaiting_government_certifications</code></td><td>Waiting for Government Certifications</td><td>The person showing as Active for government certifications in LCR</td></tr>
+        <tr><td><code>awaiting_bishop_approval</code></td><td>Waiting for Bishop Approval</td><td>Stake only: the person's bishop</td></tr>
+        <tr><td><code>awaiting_high_council_approval</code></td><td>Waiting for High Council Approval</td><td>Stake only</td></tr>
+        <tr><td><code>awaiting_interview</code></td><td>Waiting for Interview</td><td>The interview</td></tr>
+        <tr><td><code>awaiting_release</code></td><td>Waiting for Release of Previous Individual</td><td>The previous holder's release</td></tr>
+        <tr><td><code>awaiting_sustaining</code></td><td>Waiting for Sustaining</td><td>The sustaining (for other kinds, being added to a meeting's agenda)</td></tr>
+        <tr><td><code>awaiting_setting_apart</code></td><td>Waiting for Setting Apart</td><td></td></tr>
+        <tr><td><code>awaiting_lcr_update</code></td><td>Waiting for LCR Update</td><td>The change recorded in LCR</td></tr>
+        <tr><td><code>awaiting_youth_protection</code></td><td>Serving, Youth Protection Training pending</td><td>The training; the person is already serving</td></tr>
+        <tr><td><code>complete</code></td><td>Completed</td><td>Nothing</td></tr>
+        <tr><td><code>declined</code></td><td>Individual declined</td><td>Calling kind only. Someone needs to tell whoever recommended the name; see <a href="#calling-step">5.5</a>.</td></tr>
+    </table>
+
+    <h3 id="meetings">3.7 <code>programs.json</code>: meetings</h3>
+    <table>
+        <tr><th>Field</th><th>Meaning</th></tr>
+        <tr><td><code>meetingLabel</code>, <code>meetingDate</code>, <code>meetingTime</code></td><td>The meeting's name, date (<code>YYYY-MM-DD</code>) and start time (<code>HH:mm</code> or <code>""</code>). Several meetings can share a date (stake conference).</td></tr>
+        <tr><td><code>presiding</code>, <code>conducting</code>, <code>visitingAuthorities</code></td><td>Free text.</td></tr>
+        <tr><td><code>prelude</code></td><td>A musical number before the meeting: <code>{ performer, title, accompanist, chorister, notes }</code> (all blank means none). <code>chorister</code> is labeled Music Leader.</td></tr>
+        <tr><td><code>openingHymn</code></td><td><code>{ hymnNumber, hymnTitle, notes, accompanist, chorister }</code>; <code>accompanist</code> is labeled Organist and <code>chorister</code> Music Leader.</td></tr>
+        <tr><td><code>invocation</code>, <code>benediction</code></td><td>The opening and closing prayers: <code>{ prayerId, name, contactName, confirmationStatus, declineReason }</code>.</td></tr>
+        <tr><td><code>sacramentHymn</code></td><td><code>{ hymnNumber, hymnTitle, notes }</code> in a ward; <code>null</code> in a stake.</td></tr>
+        <tr><td><code>middleItems</code></td><td>The <strong>Speakers, Hymns, &amp; Musical Numbers</strong> list, between the sacrament and the closing hymn (below).</td></tr>
+        <tr><td><code>closingHymn</code></td><td><code>{ hymnNumber, hymnTitle, notes }</code>.</td></tr>
+        <tr><td><code>meetingBusiness</code></td><td>The business section (below).</td></tr>
+        <tr><td><code>formerParticipants</code></td><td>People taken off this meeting by Replace or Archive, kept so the app's speaker search still finds them. <strong>They are not in the meeting.</strong> Each has <code>removal</code> (<code>"replaced"</code> or <code>"archived"</code>), <code>finalNote</code>, <code>removedDate</code> and a copy of the person as <code>speaker</code>, or <code>role</code> plus <code>prayer</code>.</td></tr>
+    </table>
+    <p><code>confirmationStatus</code> (on speakers and prayers) is <code>"pending"</code>, <code>"accepted"</code> or <code>"declined"</code>. <code>declineReason</code> is why someone declined; it never prints.</p>
+    <p><strong>Middle items.</strong> Each has <code>itemId</code>, <code>kind</code> and <code>order</code>, plus one block for its kind:</p>
+    <table>
+        <tr><th><code>kind</code></th><th>Block</th></tr>
+        <tr><td><code>speaker</code></td><td><code>speaker</code>: <code>{ speakerId, name, contactName, topic, requestedDurationMinutes, order, confirmationStatus, confirmationNotes, declineReason }</code>. <code>confirmationNotes</code> prints in the agenda's Notes column.</td></tr>
+        <tr><td><code>hymn</code></td><td><code>hymn</code>: <code>{ hymnNumber, hymnTitle, notes }</code> (an intermediate hymn).</td></tr>
+        <tr><td><code>specialMusicalNumber</code></td><td><code>specialMusicalNumber</code>: <code>{ performer, title, accompanist, chorister, notes }</code>.</td></tr>
+        <tr><td><code>segment</code></td><td><code>segment</code>: <code>{ title, notes }</code> (such as "Open testimony time").</td></tr>
+    </table>
+    <p><strong>Empty slots.</strong> Meeting templates seed blank items to fill in: a speaker with a blank <code>name</code>, a hymn with no <code>hymnNumber</code> and no <code>hymnTitle</code>, or a musical number with no <code>title</code> and no <code>performer</code>. <span class="app">(app: <code>isEmptySlot</code>, <code>services/links/linkMeetingPlace.ts</code>)</span></p>
+    <p><strong>Business</strong> (<code>meetingBusiness</code>), each a list:</p>
+    <ul>
+        <li><code>babyBlessings</code>: <code>{ childName, parents, notes, callingId }</code></li>
+        <li><code>baptisms</code>: <code>{ individualName, contactName, notes, callingId }</code></li>
+        <li><code>youngMenAdvancements</code>: <code>{ individualName, contactName, fromOffice, toOffice, notes, callingId }</code>, offices <code>deacon</code>, <code>teacher</code>, <code>priest</code></li>
+        <li><code>releases</code>: <code>{ individualName, contactName, callingTitle, organization, withThanks, notes, callingId }</code></li>
+        <li><code>sustainings</code>: <code>{ individualName, contactName, callingTitle, organization, notes, callingId }</code></li>
+        <li><code>stakeBusiness</code>: <code>{ title, text }</code></li>
+        <li><code>announcements</code> and <code>businessNotes</code>: <code>{ description, notes }</code></li>
+    </ul>
+    <p><code>callingId</code> links an item to its work item in <code>callings.json</code>. Releases and sustainings on a meeting not yet held are confidential.</p>
+    <p><strong>Past meetings.</strong> A meeting whose date is before today is read-only in the app. Meetings are archived 7 days after their date.</p>
+
+    <!-- ============================================================ -->
+    <h2 id="skip">4. Records to skip</h2>
+    <h3>Tombstones: <code>deletedAt</code> is set</h3>
+    <p>A record whose <code>deletedAt</code> is not <code>null</code> (and not missing) is a <strong>tombstone</strong>. Skip it entirely, in every file. A tombstone keeps all its old fields (status, dates, names), so it looks like a live record; the app hides it everywhere. <span class="app">(app: <code>isTombstone</code>, <code>liveRecords</code>, <code>services/storage/tombstone.ts</code>)</span></p>
+    <table>
+        <tr><th><code>deleteReason</code></th><th>Meaning</th></tr>
+        <tr><td><code>"deleted"</code></td><td>A leader deleted it.</td></tr>
+        <tr><td><code>"archived"</code></td><td>It moved to the archive file. This copy in the active file is only a marker; the live copy is in the archive file.</td></tr>
+        <tr><td><code>"purged"</code></td><td>An old duplicate copy removed from the archive file.</td></tr>
+    </table>
+    <p>The same <code>id</code> can appear in both the active file and its archive file. At most one of the two is live; the other is a tombstone. Never list a record twice.</p>
+    <h3>Archives: finished history</h3>
+    <p>The <code>-archive.json</code> files hold finished records. They never count toward Needs scheduling, upcoming or missed appointments, or work in progress (the Schedule's Completed view does list archived interviews as history). Use them only for history ("When was Eli Barnes's last temple recommend interview?"), and skip tombstones there too.</p>
+    <table>
+        <tr><th>Record</th><th>When the app archives it</th></tr>
+        <tr><td>Calling or work item, completed</td><td>7 days after it finished</td></tr>
+        <tr><td>Calling, declined</td><td>Never automatically: it stays in <code>callings.json</code> until a leader archives it</td></tr>
+        <tr><td>One-time interview, completed</td><td>7 days after it was completed</td></tr>
+        <tr><td>Recurring interview</td><td>Never automatically (finished cycles stay in its <code>slots</code>)</td></tr>
+        <tr><td>Event</td><td>Never (deleted after the retention period)</td></tr>
+        <tr><td>Meeting</td><td>7 days after its date</td></tr>
+    </table>
+    <p>A leader can also archive any record by hand. <span class="app">(app: <code>shouldArchiveCalling</code>, <code>shouldArchiveOneTimeInterview</code>, <code>shouldArchiveProgram</code>, <code>services/archival/archivePolicy.ts</code>)</span></p>
+    <h3>Also not live</h3>
+    <ul>
+        <li>A meeting's <code>formerParticipants</code>: they left the meeting.</li>
+        <li>A recurring interview's completed slots: history, not the current cycle.</li>
+        <li><code>changeLog</code>: edit history (<a href="#files">section 1</a>).</li>
+    </ul>
+
+    <!-- ============================================================ -->
+    <h2 id="rules">5. Values the app works out</h2>
+    <p>These are computed when the app shows them, never stored, so work them out from the live records of the <strong>active</strong> files (not the archives) using these rules. <strong>"Today"</strong> is the date on the leader's phone (<a href="#time">section 6</a>). Dates compare as text (<code>"2026-12-29" &lt; "2027-01-05"</code>), and so do months.</p>
+
+    <h3 id="needs-scheduling">5.1 Needs scheduling</h3>
+    <p class="app">(app: <code>buildInterviewAgenda</code> and <code>buildCallingAgenda</code>, <code>services/interviews/interviewAgenda.ts</code>; <code>isAskable</code>, <code>services/appointmentReminders/schedulingRequests.ts</code>; <code>approvalsComplete</code>, <code>services/callings/statusEngine.ts</code>)</p>
+    <p>Needs scheduling is every appointment that is waiting for a date. It has four sources. An item is listed when all the conditions in its row hold:</p>
+    <table>
+        <tr><th>Source</th><th>Listed when</th><th>Person</th><th>The app's reason line</th></tr>
+        <tr><td>One-time interview</td><td><code>status</code> is <code>"scheduled"</code>, and <code>scheduledDate</code> is <code>null</code> or <code>""</code>.</td><td><code>individualName</code></td><td><code>reason</code></td></tr>
+        <tr><td>Recurring interview</td><td>Its pending slot's <code>scheduledDate</code> is empty, and the interview is visible: its due month (<code>dueDate</code>) is this month or earlier (<a href="#due-month">5.2</a>). One due in a future month is <strong>not</strong> listed.</td><td><code>individualName</code></td><td><code>interviewType</code>, plus "Due [month year]"</td></tr>
+        <tr><td>Calling interview</td><td>The interview is active (below), <code>individualName</code> isn't blank, and <code>interview.scheduledDate</code> is empty.</td><td><code>individualName</code></td><td>"Call: [callingTitle]", or the kind's label for other kinds</td></tr>
+        <tr><td>Calling release</td><td><code>release.previousHolder</code> isn't blank, <code>release.released</code> is <code>false</code>, <code>release.scheduledDate</code> is empty, and <code>status</code> is none of <code>awaiting_leadership_approval</code>, <code>awaiting_government_certifications</code>, <code>awaiting_bishop_approval</code>, <code>awaiting_high_council_approval</code>.</td><td><code>release.previousHolder</code></td><td>"Release: [callingTitle]"</td></tr>
+    </table>
+    <p><strong>When a calling's interview is active:</strong></p>
+    <ul>
+        <li><strong>Calling kind:</strong> <code>status</code> is exactly <code>"awaiting_interview"</code>. That means every required step before it is done, including the approvals (ward: leadership approval and government certifications; stake: also bishop approval and high council approval), so the approval gate decides when a calling interview first appears. If the unit has switched the interview step off (<code>workflowRequirements.interview</code> is <code>false</code>), a calling never reaches that status and its interview is never listed.</li>
+        <li><strong>Other kinds:</strong> <code>status</code> is not <code>"complete"</code> or <code>"declined"</code>, and <code>interview.accepted</code> is not <code>true</code>. Every other kind has an interview step, so a baby blessing's optional meeting with the parents is listed until it's done. Steps aren't gated for these kinds, so the interview can be listed before the approval.</li>
+    </ul>
+    <p><strong>The release</strong> waits only for the approvals, not for the interview. Two consequences:</p>
+    <ul>
+        <li><strong>Early release.</strong> A leader may release the previous holder in person at any time once one is named, even before the approvals; the app records it as <code>released: true</code>. A released release is never waiting. Before the approvals are done, an unreleased release is not listed and can't be booked by link. <span class="app">(app: <code>isPhaseUnlockable</code>)</span></li>
+        <li>A calling whose <code>status</code> is <code>"declined"</code> still lists its release when the previous holder hasn't been released, because <code>"declined"</code> isn't one of the four approval statuses.</li>
+    </ul>
+    <p>Events are never listed (they always have a date). An appointment with a date before today is <a href="#missed">Missed</a>, not Needs scheduling; one dated today or later is booked.</p>
+    <p><strong>Order.</strong> The app lists recurring interviews first, oldest due month first, then everything else by name.</p>
+    <p><strong>Who can be asked to schedule</strong> (the app's "Ask to schedule" list) is exactly these items. An item is "not asked yet" when it has no counted <code>schedulingRequestSent</code> stamp (<a href="#stamps">the stamps in 3.5</a>). The app counts someone as still to ask only when <code>members.json</code> has a phone number or email for them; the contact card says so when it doesn't.</p>
+
+    <h3 id="due-month">5.2 Due month, past due, and when a recurring interview appears</h3>
+    <p class="app">(app: <code>interviewUrgency</code> and <code>isBeyondUpcomingWindow</code>, <code>utils/interviewUrgency.ts</code>)</p>
+    <p>For a recurring interview, read its pending slot: <code>D</code> is its <code>dueDate</code> (<code>YYYY-MM</code>), <code>S</code> its <code>scheduledDate</code>, and this month is today's <code>YYYY-MM</code>.</p>
+    <ul>
+        <li><strong>Past due:</strong> <code>D</code> is before this month, so the due month has fully passed. During the due month it is on time. Booking an appointment does <strong>not</strong> clear past due; only completing the cycle does.</li>
+        <li><strong>Has an upcoming appointment:</strong> <code>S</code> is set and is today or later.</li>
+    </ul>
+    <table>
+        <tr><th>Past due?</th><th>Upcoming appointment?</th><th>The app shows</th><th>On the Schedule?</th></tr>
+        <tr><td>Yes</td><td>No</td><td>Past due</td><td>Yes</td></tr>
+        <tr><td>Yes</td><td>Yes</td><td>Scheduled (past due)</td><td>Yes</td></tr>
+        <tr><td>No</td><td>Yes</td><td>Scheduled</td><td>Yes</td></tr>
+        <tr><td>No; <code>D</code> is this month</td><td>No</td><td>Needs scheduling</td><td>Yes</td></tr>
+        <tr><td>No; <code>D</code> is a future month</td><td>No</td><td>Not scheduled</td><td><strong>No: hidden until the 1st of its due month</strong></td></tr>
+    </table>
+    <p>So a recurring interview appears on the Schedule when its due month is this month or earlier, or when it has an appointment today or later; otherwise it is hidden. A pending slot with no <code>dueDate</code> is shown. A visible one whose appointment date has passed shows as Missed (5.3). "Due this month" means <code>D</code> equals this month; past-due interviews are the ones before it.</p>
+
+    <h3 id="missed">5.3 Missed</h3>
+    <p class="app">(app: <code>isMissedAppointment</code>, <code>services/interviews/missed.ts</code>; auto-complete: <code>isAutoCompleteDue</code>, <code>services/interviews/autoComplete.ts</code>)</p>
+    <p>An appointment is <strong>missed</strong> when its <code>scheduledDate</code> is before today and it isn't completed. Only the date counts, not the time: an appointment earlier today isn't missed until tomorrow. It is never stored; it applies to:</p>
+    <ul>
+        <li>a one-time interview with <code>status</code> <code>"scheduled"</code>;</li>
+        <li>a recurring interview's pending slot, when the interview is visible (5.2);</li>
+        <li>a calling's interview while it is active, and its release while it would be listed (5.1).</li>
+    </ul>
+    <p>Events are never missed. Missed is not the same as past due: past due is about the due month; missed is about a booked day that went by. A missed appointment is fixed by booking it again or marking it complete.</p>
+    <p><strong>Auto-complete.</strong> When <code>config.autoCompleteInterviews</code> is <code>true</code>, the app completes one-time and recurring interviews (never calling interviews or releases, never events) whose appointment has ended, the next time a leader's app refreshes the Schedule. "Ended" means the start time plus the length (<code>0</code> means the unit default) has passed, in building time; with no time, the end of that day. It only does this when the appointment ended after <code>config.autoCompleteInterviewsSince</code>, and never for one with <code>autoCompleteUndone: true</code>. Until a phone does it, the file still shows the appointment as not completed. So when the setting is on and those conditions hold, say the appointment is about to be auto-completed rather than calling it missed.</p>
+
+    <h3 id="recent">5.4 Completed in the last 7 days</h3>
+    <p class="app">(app: <code>isRecentCompletion</code>, <code>services/interviews/interviewAgenda.ts</code>)</p>
+    <p>The Schedule shows a "Completed (last 7 days)" band. A date counts when it is today or up to 7 days before today (today minus 7 counts; today minus 8 doesn't). A future date never counts. The band's sources:</p>
+    <table>
+        <tr><th>Source</th><th>Counts when</th><th>Who did it</th></tr>
+        <tr><td>One-time interview</td><td><code>status</code> is <code>"completed"</code> and any of these dates counts: <code>scheduledDate</code>, <code>completedDate</code>, or <code>autoCompletedDate</code> when <code>autoCompleted</code> is <code>true</code></td><td><code>completedByRole</code>, else <code>assignee</code></td></tr>
+        <tr><td>Recurring interview</td><td>Its most recently completed slot (newest <code>completedDate</code>; the higher <code>slotIndex</code> breaks a tie) counts by <code>autoCompletedDate</code> when <code>autoCompleted</code> is <code>true</code>, otherwise by <code>completedDate</code>. Only that one slot per interview.</td><td>That slot's <code>assignedTo</code></td></tr>
+        <tr><td>Calling interview</td><td><code>interview.accepted</code> is <code>true</code> (accepted) or <code>false</code> (declined, shown with a red cross), <code>interview.completedDate</code> counts, and the interview is no longer active (5.1)</td><td><code>interview.completedByRole</code>, else <code>interview.assignee</code></td></tr>
+        <tr><td>Calling release</td><td><code>release.released</code> is <code>true</code> and <code>release.releasedDate</code> counts</td><td><code>release.completedByRole</code>, else <code>release.assignee</code></td></tr>
+    </table>
+    <p><strong>Auto-completed</strong> (<code>autoCompleted: true</code>) means the app completed it because its appointment ended, and nobody confirmed it happened. The app says so on the row and offers Undo. Report these as auto-completed, not as confirmed.</p>
+    <p>Other calling steps (approvals, sustaining, setting apart, LCR) aren't in this band; if the leader asks what got done this week, you can add them from their dates (<a href="#callings">3.6</a>), saying they come from the calling records.</p>
+
+    <h3 id="calling-step">5.5 A calling's current step</h3>
+    <p class="app">(app: <code>deriveStatus</code>, <code>isPhaseRequired</code>, <code>isPhaseCompleted</code>, <code>isPhaseUnlockable</code>, <code>approvalsComplete</code>, <code>services/callings/statusEngine.ts</code>)</p>
+    <p>The stored <code>status</code> is the app's answer: the app works it out again every time the item is saved, and shows the stored value. Use it. These rules explain it and tell you what comes next.</p>
+    <ol>
+        <li><strong>Declined first.</strong> For the calling kind only: if <code>interview.accepted</code> is <code>false</code>, the status is <code>declined</code>, whatever else is done.</li>
+        <li><strong>Walk the kind's steps in order</strong> (<a href="#callings">3.6</a>). Skip a step that is done. Skip a step that isn't required. The first step that is required and not done is the current one (<code>awaiting_</code> plus the step).</li>
+        <li><strong>None left:</strong> <code>complete</code>.</li>
+    </ol>
+    <p><strong>Which steps are required, calling kind:</strong></p>
+    <ul>
+        <li><code>bishop</code> and <code>highCouncil</code> exist only in a stake. A ward never has them.</li>
+        <li><code>release</code> is required exactly when <code>release.previousHolder</code> isn't blank. No unit setting changes that.</li>
+        <li><code>governmentCertifications</code> is required when <code>workflowRequirements.governmentCertifications</code> is <code>true</code> and the item's <code>governmentCertifications.status</code> isn't <code>"notApplicable"</code> (under 18).</li>
+        <li><code>youthProtection</code> is required when <code>workflowRequirements.youthProtection</code> is <code>true</code> and the item's <code>youthProtection.status</code> isn't <code>"notNeeded"</code>.</li>
+        <li>Every other step is required when the unit's <code>workflowRequirements</code> switch for it is <code>true</code>.</li>
+    </ul>
+    <p>So the per-calling requirements are the previous holder, "Under 18" on government certifications, and "Not needed" on youth protection; the unit's switches cover the rest. The other kinds use their fixed list (<a href="#callings">3.6</a>), and the unit's switches don't apply to them.</p>
+    <p><strong>Optional steps</strong> (not required) never become the current step, but a leader can still complete them in the app, and by link.</p>
+    <p><strong>Gates.</strong> For the calling kind, a step can be marked done only when every earlier required step is done; an optional step that isn't done doesn't block. The release is the exception: it can be done any time once a previous holder is named, and doing it early never moves the status past an earlier step. The other kinds have no gates; their steps can be done in any order.</p>
+    <p><strong>The approval gate.</strong> Until the status is past <code>awaiting_leadership_approval</code>, <code>awaiting_government_certifications</code>, <code>awaiting_bishop_approval</code> and <code>awaiting_high_council_approval</code>, neither the calling's interview nor its release appears on the Schedule or can be booked. In a ward the approvals are leadership approval and government certifications (when required); a stake adds bishop approval and high council approval.</p>
+    <p><strong>Declined callings</strong> stay in <code>callings.json</code> (never archived automatically) until a leader archives them, because someone must tell the person who recommended the name. A declined calling in <code>callings.json</code> still needs that follow-up; one in the archive is done. Declining exists only for the calling kind: for the other kinds, <code>interview.accepted: false</code> doesn't change the status.</p>
+    <p><strong>Waiting since.</strong> The app measures how long an item has waited on its current step from the latest completion date among the steps before it, or <code>dateRequested</code> for the first step. <span class="app">(app: <code>currentStepSince</code>)</span></p>
+
+    <h3 id="positions">5.6 Speakers &amp; Music positions</h3>
+    <p class="app">(app: <code>findMeetingItem</code>, <code>services/links/linkMeetingList.ts</code>; <code>planPlacement</code>, <code>services/links/linkMeetingPlace.ts</code>; <code>normalizeMiddleOrder</code>, <code>services/programs/middleItems.ts</code>)</p>
+    <p>A <strong>position</strong> is a place in the meeting's Speakers, Hymns, &amp; Musical Numbers list (<code>middleItems</code>), counting from 1, and <strong>every item counts</strong>: speakers, intermediate hymns, musical numbers and segments.</p>
+    <ul>
+        <li>Take <code>middleItems</code> in the order they appear in the file. The app keeps that list sorted by <code>order</code> and renumbers <code>order</code> 1, 2, 3 and so on after every move, so it is the same as ranking by <code>order</code>. Never use the <code>order</code> number itself as the position; after some edits it can skip numbers.</li>
+        <li>The app labels an empty speaker slot "Speaker 2" and so on, counting <strong>speakers only</strong>. That is a different count from a position. In links and in your answers, use positions.</li>
+        <li><strong>A declined speaker keeps their position</strong> (the item is still in the list) but is not speaking: the printed agenda leaves a blank write-in line there, and the app treats the slot as still to fill. The same goes for a declined prayer: that prayer has nobody yet.</li>
+        <li>A pending speaker (<code>confirmationStatus</code> <code>"pending"</code>) has been asked but hasn't said yes.</li>
+    </ul>
+    <p>Example: <code>middleItems</code> holds a speaker (Tomas Reyes, accepted), a speaker (Ana Lucero, declined), an intermediate hymn, and an empty speaker slot. Tomas is position 1; position 2 is Ana's slot, which needs a new speaker; the hymn is position 3; position 4 is the empty slot, which the app calls "Speaker 3".</p>
+
+    <!-- ============================================================ -->
+    <h2 id="time">6. Time</h2>
+    <p class="app">(app: <code>getUnitTimeZone</code>, <code>services/time/unitTimeZone.ts</code>; <code>utils/timeZone.ts</code>)</p>
+    <h3>Appointment dates and times are building time</h3>
+    <p>These fields are wall-clock time <strong>at the building</strong>, in <code>config.unitTimeZone</code>, whoever typed them and wherever they were:</p>
+    <ul>
+        <li><code>scheduledDate</code> and <code>scheduledTime</code> on one-time interviews, recurring slots, a calling's <code>interview</code> and <code>release</code>, and events</li>
+        <li>a meeting's <code>meetingDate</code> and <code>meetingTime</code></li>
+        <li>the <code>from</code> and <code>to</code> times in <code>config.interviewTimes</code></li>
+        <li>the <code>date</code> and <code>time</code> you put in a link</li>
+    </ul>
+    <p><strong>Never convert them.</strong> Show them exactly as stored ("7:00 PM"), whatever time zone you or the leader are in. If <code>config.unitTimeZone</code> is <code>""</code> (or a zone the phone doesn't know), they are each leader's own local time; still don't convert them. When you compare them with a Google Calendar event (which carries its own time zone), put the calendar event into the unit's time zone, or the leader's local zone when the unit has none.</p>
+    <h3>Formats</h3>
+    <ul>
+        <li>Dates are <code>YYYY-MM-DD</code>. Due months (<code>dueDate</code>, <code>anchorDate</code>) are <code>YYYY-MM</code>.</li>
+        <li>Times are 24-hour <code>HH:mm</code>; <code>""</code> means no time. The app shows times on the leader's clock (12-hour in English).</li>
+        <li><code>durationMinutes</code> <code>0</code> means <code>config.defaultInterviewDurationMinutes</code>.</li>
+        <li>Step dates (<code>approvedDate</code>, <code>confirmedDate</code>, <code>completedDate</code>, <code>releasedDate</code>, <code>sustainedDate</code>, <code>setApartDate</code>, <code>reportedDate</code>, <code>dateRequested</code>, <code>baptismInfo.date</code>) are plain calendar days. <code>autoCompletedDate</code> is the phone's local date when the app auto-completed the appointment.</li>
+    </ul>
+    <h3>Audit and stamp fields are UTC timestamps, not building time</h3>
+    <p>These are ISO 8601 UTC timestamps (such as <code>"2026-12-20T03:14:07.512Z"</code>): <code>createdDate</code> and <code>modifiedDate</code> (on records, slots, speakers, business items and the config), <code>editingSince</code>, <code>deletedAt</code>, <code>lifecycleAt</code>, <code>calendarAdopted.at</code>, <code>reminderSent.at</code>, <code>schedulingRequestSent.at</code>, the <code>at</code> of each <code>changeLog</code> entry, <code>formerParticipants[].removedDate</code>, <code>members.json</code> <code>importedDate</code>, and <code>config.autoCompleteInterviewsSince</code>. Convert one to the leader's local time before saying a day: a stamp written on Tuesday evening in America can read as Wednesday in UTC.</p>
+    <h3>"Today"</h3>
+    <p>"Today" for missed, past due, "due this month", the 7-day window and the Schedule's date headings is the date on the leader's phone, in the leader's local time zone, not the building's.</p>
+
+    <!-- ============================================================ -->
+    <h2 id="cant">7. What links can't do</h2>
+    <p>No link can:</p>
+    <ul>
+        <li>delete, archive or undo anything;</li>
+        <li>change Settings (interview times, time zone, message templates, step switches, templates);</li>
+        <li>sign in, link a Google Drive folder, or import the member list;</li>
+        <li>generate the stake Releases and Sustainings report;</li>
+        <li>remove or archive a speaker, or delete a meeting;</li>
+        <li>change who an item is for (the person's name).</li>
+    </ul>
+    <p>Events can't be marked complete or cleared, and a recurring interview can't be completed by a link without its due month. For any of these, tell the leader where to do it in the app instead of inventing a link. A link never saves by itself.</p>
+
+    <!-- ============================================================ -->
+    <h2 id="hymns">8. Hymns</h2>
+    <p>Hymn numbers follow the app's catalog, which is the English hymnal: "Hymns" (1985) and "Hymns for Home and Church". The catalog's numbers and titles are at <a href="https://leadershiptracker.app/hymns.json">leadershiptracker.app/hymns.json</a>. The Spanish, Portuguese and French hymnals number differently, so use the number the leader gives you, never a number you looked up for a translated title; the app's confirm sheet shows the catalog title so the leader can check it. A hymn is stored as <code>hymnNumber</code> (a number or <code>null</code>) and <code>hymnTitle</code>; one with no number prints as a blank line on the agenda.</p>
+
+    <!-- ============================================================ -->
+    <h2 id="versions">9. Versions</h2>
+    <ul>
+        <li><strong>Links need Leadership Tracker 0.2.24 or later.</strong> An older app opens normally and ignores the link. If the leader says a link only opened a web page or did nothing, they may need to update the app.</li>
+        <li>This guide describes the files as 0.2.24 writes them. Leaders in one unit can run different versions, so a field may be missing from an older record (treat it as empty), and a newer version may add fields or kinds (ignore them).</li>
+    </ul>
+
+    <!-- ============================================================ -->
+    <h2 id="help">10. How to help a leader</h2>
+    <h3>10.1 Answer from the files, then offer links</h3>
+    <ul>
+        <li>Answer with the rules in <a href="#rules">section 5</a>. When something is ambiguous (two records match, or a name could be two members), ask rather than guess.</li>
+        <li><strong>Use IDs from the files.</strong> Put the record's <code>id</code> in the link rather than a name; a name can match several people. For a calling's interview or release, use the calling's <code>id</code> with <code>step=interview</code> or <code>step=release</code>. For a recurring interview, add <code>due=</code> with the pending slot's <code>dueDate</code>; a link that completes a recurring interview needs it. For a meeting, use the meeting's <code>id</code>.</li>
+        <li><strong>Offer <code>ask</code> links for people not asked yet.</strong> For each person in Needs scheduling with no counted ask (5.1), offer <code>https://leadershiptracker.app/open/ask#id=[id]</code>. It opens the person's contact card in the app with the unit's own "ask to schedule" message, and the app records the ask when the leader sends it.</li>
+        <li><strong>Turn a reply into a <code>book</code> link.</strong> When the leader passes on a member's answer ("Rosa said Tuesday at 7 works"), check the unit's interview times (10.2), the Google Calendar the app writes to (<code>config.interviewCalendarId</code>) and the leader's own calendar if you can read it, and the other appointments that day in the files. Then offer a link such as <code>https://leadershiptracker.app/open/book#id=b3e1c5d2-8a4f-4e6b-9c7d-2f1a0e9b8c71&amp;date=2027-01-05&amp;time=19:00</code>, with the date and time in building time.</li>
+        <li><strong>Say what the link does.</strong> It opens the app with the change filled in; nothing changes until the leader taps Save or Confirm. If it opens a web page instead of the app, the leader taps "Open in Leadership Tracker" there.</li>
+    </ul>
+    <p>Every action and parameter, with examples, is in the <a href="https://leadershiptracker.app/links/">link reference</a>. Don't invent actions or parameters.</p>
+
+    <h3 id="interview-times">10.2 The unit's interview times</h3>
+    <p class="app">(app: <code>knownInterviewTimes</code>, <code>isOutsideInterviewTimes</code>, <code>services/interviews/interviewTimes.ts</code>)</p>
+    <p><code>config.interviewTimes</code> lists the days and times the bishopric or presidency holds interviews, set in the app's Settings and shared by the whole unit (not per leader). Each entry is:</p>
+<pre><code>{ "id": "...", "order": 0, "day": 2, "from": "18:00", "to": "20:00" }</code></pre>
+    <ul>
+        <li><code>day</code>: 0 is Sunday, 1 Monday, through 6 Saturday.</li>
+        <li><code>from</code> and <code>to</code>: <code>HH:mm</code> in building time, or <code>""</code>. Both set: between those times. Only <code>from</code>: from that time on. Only <code>to</code>: before that time. Neither: the whole day.</li>
+        <li>Use the entries in <code>order</code> order. Ignore an entry whose <code>day</code> isn't a whole number from 0 to 6, whose times aren't <code>""</code> or <code>HH:mm</code>, or whose <code>order</code> isn't a number; a newer app version wrote it.</li>
+        <li>An empty list (or a missing field) means the unit hasn't set any times: nothing is outside them.</li>
+    </ul>
+    <p><strong>Inside or outside.</strong> An appointment is inside the times when it <strong>starts</strong> inside an entry for its day of the week: at or after <code>from</code> (if set) and before <code>to</code> (if set). Running past <code>to</code> is fine, but starting exactly at <code>to</code> is outside. A day with no entry is outside. A date with no time is checked by its day alone. The app warns, and never blocks, when an interview, calling interview or release is booked outside the times ("Friday 4:00 PM is outside the unit's interview times."). Events aren't checked.</p>
+    <p><strong>What to do:</strong></p>
+    <ul>
+        <li>Suggest only days and times inside the unit's interview times. The app's own "ask to schedule" message already offers them ("Could you meet on a Tuesday between 6:00 and 8:00 PM, or a Sunday after 11:00 AM?").</li>
+        <li>If a member's reply asks for something outside them, point that out ("Thursday 4:00 PM is outside the unit's interview times") and ask the leader whether to book it anyway before you write a <code>book</code> link. Exceptions are normal; the leader decides.</li>
+    </ul>
+
+    <h3 id="texting">10.3 Never text members directly</h3>
+    <p>Don't send texts or emails to members yourself, and don't hand the leader a member's number to text, even if you can read it in <code>members.json</code>. Use the <code>ask</code> link instead. The app records who was asked, when and how, so every leader sees it; a message sent outside the app leaves that person showing as "Not asked yet" for the whole unit. The app's message also follows the unit's wording and never names a calling.</p>
+
+    <h3 id="privacy">10.4 Keep member details private</h3>
+    <ul>
+        <li>Don't repeat phone numbers or email addresses from <code>members.json</code> in your answers, and don't copy them into documents, notes or other apps. The <code>ask</code> and <code>reminder</code> links open the person's contact card in the app when the leader needs to reach someone.</li>
+        <li>Callings are confidential until they are sustained, and so are releases. Discuss them only with the leader, and never put a calling, a release, or a business item from a meeting not yet held into anything meant for a member.</li>
+        <li>Interview reasons, notes and decline reasons are for the leaders.</li>
+    </ul>
+
+    <!-- ============================================================ -->
+    <h2 id="link-reference">11. The link reference</h2>
+    <ul>
+        <li><a href="https://leadershiptracker.app/links/">leadershiptracker.app/links</a>: every action and parameter, with examples, the name-matching rules, and building time.</li>
+        <li><a href="https://leadershiptracker.app/links.json">leadershiptracker.app/links.json</a>: the same, machine-readable.</li>
+        <li><a href="https://leadershiptracker.app/llms.txt">leadershiptracker.app/llms.txt</a>: an index of these pages for AI tools.</li>
+    </ul>
+
+    <!-- ============================================================ -->
+    <h2 id="questions">Common questions and where the answers come from</h2>
+    <table>
+        <tr><th>The leader asks</th><th>How to answer</th></tr>
+        <tr><td>Who needs scheduling?</td><td>All four sources of <a href="#needs-scheduling">5.1</a>, from live records in <code>interviews.json</code> and <code>callings.json</code>. Say who has been asked (and when) and who hasn't, and offer <code>ask</code> links for those not asked.</td></tr>
+        <tr><td>Whose calling interview needs scheduling?</td><td>The calling interview row of 5.1. The approvals decide when it appears: ward and stake differ (<a href="#calling-step">5.5</a>).</td></tr>
+        <tr><td>Is there a release waiting to be scheduled?</td><td>The release row of 5.1, including the early-release rule: a release done in person early is not waiting.</td></tr>
+        <tr><td>Which recurring interviews are due this month?</td><td>Pending slots whose <code>dueDate</code> is this month (<a href="#due-month">5.2</a>). Ones due in a later month are hidden in the app; past-due ones are a separate group.</td></tr>
+        <tr><td>Which interviews are past due?</td><td>Pending slots whose due month has passed (5.2). Booked ones show as "Scheduled (past due)": booking doesn't clear past due.</td></tr>
+        <tr><td>Did anyone miss an appointment?</td><td><a href="#missed">5.3</a>, computed from the dates. Mention auto-complete when it's on.</td></tr>
+        <tr><td>What step is each calling waiting on?</td><td>Each live item's <code>status</code> in <code>callings.json</code> (<a href="#callings">3.6</a>), explained with 5.5: the step order, the unit's switches, the per-calling exemptions, and the other kinds' fixed steps.</td></tr>
+        <tr><td>Which callings were declined and still need follow-up?</td><td>Live items in <code>callings.json</code> with <code>status</code> <code>"declined"</code>. They stay there until a leader archives them.</td></tr>
+        <tr><td>What was completed this week?</td><td><a href="#recent">5.4</a>: the 7-day window, and which completions were auto-completed.</td></tr>
+        <tr><td>Who is speaking Sunday, and in what order?</td><td>The meeting in <code>programs.json</code> with that <code>meetingDate</code> (ask which if several share it). List <code>middleItems</code> by position (<a href="#positions">5.6</a>); a declined speaker's slot is unfilled; mention empty slots and the prayers.</td></tr>
+        <tr><td>Is anything deleted still showing up?</td><td>It shouldn't be: skip every record with <code>deletedAt</code> set (<a href="#skip">section 4</a>), and never list the same <code>id</code> twice.</td></tr>
+        <tr><td>What time is the bishop's next appointment?</td><td>The earliest booked, not-completed appointment that hasn't started yet (compare with the time now at the building) whose leader counts for <code>president</code> (<a href="#leaders">3.2</a>): one-time interviews, pending recurring slots, active calling interviews and listed releases, and events. Give the time as stored, in building time (<a href="#time">section 6</a>).</td></tr>
+    </table>
+
+    <p class="updated">Leadership Tracker is built by one developer and has no server: the app reads and writes only the leaders' own Google Drive. Questions about this guide: <a href="mailto:hazard007@gmail.com">hazard007@gmail.com</a>. For leaders: <a href="https://leadershiptracker.app/ai/setup">how to connect an AI assistant</a>.</p>
+</body>
+</html>
