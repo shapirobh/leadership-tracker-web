@@ -85,7 +85,7 @@
     </ul>
 
     <h2 id="building-time">Building time</h2>
-    <p>Every date and time in a link is building time: the wall-clock time where the unit meets, in the unit's time zone (<code>unitTimeZone</code> in <code>config.json</code>, an IANA name such as <code>America/Denver</code>). Write the time a leader would read on a clock in the meetinghouse, whatever time zone you or the leader's phone are in. Never convert to UTC and never add an offset. If <code>unitTimeZone</code> is blank (or names a zone the phone doesn't know), the app reads the link in the time zone of the phone that opens it. Work out &quot;today&quot; and &quot;next Sunday&quot; in the unit's time zone too.</p>
+    <p>Every date and time in a link is building time: the wall-clock time where the unit meets, in the unit's time zone (<code>unitTimeZone</code> in <code>config.json</code>, an IANA name such as <code>America/Denver</code>). Write the time a leader would read on a clock in the meetinghouse, whatever time zone you or the leader's phone are in. Never convert to UTC and never add an offset. If <code>unitTimeZone</code> is blank (or names a zone the phone doesn't know), the app reads the link in the time zone of the phone that opens it. Work out &quot;next Sunday&quot; and other dates you write in the unit's time zone too. The app's own &quot;today&quot; (for example, whether a meeting is already past) is the date on the phone that opens the link.</p>
     <p>For example, in a unit whose <code>unitTimeZone</code> is <code>America/Denver</code>, an appointment at 7:00 PM in the meetinghouse is <code>time=19:00</code>, even if the leader is traveling in another time zone when they tap the link.</p>
 
     <h2 id="cannot">What links can't do</h2>
@@ -293,10 +293,12 @@
 <thead><tr><th>Parameter</th><th>Required</th><th>Value</th><th>Meaning</th></tr></thead>
 <tbody>
 <tr><td><code>view</code></td><td>no</td><td><code>upcoming</code>, <code>needs</code>, <code>completed</code></td><td><code>upcoming</code>: the normal view. <code>needs</code>: the Needs scheduling filter. <code>completed</code>: the Completed view. Default: upcoming.</td></tr>
+<tr><td><code>copy</code></td><td>no</td><td><code>ai</code></td><td><code>ai</code>: also open the Copy for AI preview of the people waiting for a date (with their ask and book links). The leader still taps Share or Copy, then pastes the text to you. Use it when you can't read the unit's Drive files.</td></tr>
 </tbody>
 </table>
-<p class="caption">Example</p>
+<p class="caption">Examples</p>
 <p class="example"><code>https://leadershiptracker.app/open/schedule#view=needs</code><br>Show who needs scheduling.</p>
+<p class="example"><code>https://leadershiptracker.app/open/schedule#view=needs&amp;copy=ai</code><br>Show who needs scheduling, with the Copy for AI preview ready.</p>
 
 <h3 id="a-callings"><code>callings</code>: Open the Callings tab</h3>
 <p class="path"><code>https://leadershiptracker.app/open/callings</code></p>
@@ -334,6 +336,7 @@
 <tr><td><code>date</code></td><td>no</td><td><code>YYYY-MM-DD</code></td><td>The meeting date. With neither <code>id</code> nor <code>date</code>, the leader picks from the upcoming meetings.</td></tr>
 <tr><td><code>time</code></td><td>no</td><td><code>HH:MM</code></td><td>The meeting's start time, when several meetings share a date (stake conference).</td></tr>
 <tr><td><code>label</code></td><td>no</td><td>text</td><td>The meeting's label (&quot;Adult Session&quot;), when several share a date. Matched word by word.</td></tr>
+<tr><td><code>copy</code></td><td>no</td><td><code>ai</code></td><td><code>ai</code>: also open the meeting's Copy for AI preview (its list numbered by position, prayers, hymns and link patterns with its id). The leader still taps Share or Copy.</td></tr>
 </tbody>
 </table>
 <ul>
@@ -343,6 +346,7 @@
 <p class="caption">Examples</p>
 <p class="example"><code>https://leadershiptracker.app/open/meeting#date=2027-01-10</code><br>Open the meeting on Sunday, January 10, 2027.</p>
 <p class="example"><code>https://leadershiptracker.app/open/meeting#id=e5f7a9b1-c3d5-4e7f-9a1b-3c5d7e9f1a2b</code><br>Open a meeting by its id.</p>
+<p class="example"><code>https://leadershiptracker.app/open/meeting#date=2027-01-10&amp;copy=ai</code><br>Open the meeting with its Copy for AI preview ready.</p>
 
 <h3 id="a-item"><code>item</code>: Open any one record by its id</h3>
 <p class="path"><code>https://leadershiptracker.app/open/item</code></p>

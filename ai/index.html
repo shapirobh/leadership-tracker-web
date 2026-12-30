@@ -270,7 +270,7 @@
         <tr><td><code>blessing</code></td><td><code>{ parents, parentsContactName }</code> for <code>babyBlessing</code>.</td></tr>
         <tr><td><code>baptismInfo</code></td><td><code>{ date }</code> for <code>baptism</code> (<code>YYYY-MM-DD</code> or <code>""</code>).</td></tr>
         <tr><td><code>dateRequested</code></td><td>When leadership started it (<code>YYYY-MM-DD</code>).</td></tr>
-        <tr><td><code>status</code></td><td>The current step, kept up to date by the app on every save. See the table below and <a href="#calling-step">5.5</a>.</td></tr>
+        <tr><td><code>status</code></td><td>The current step, worked out again by the app whenever a workflow step changes (a change to the unit's step switches in Settings doesn't update an item until its next step change). See the table below and <a href="#calling-step">5.5</a>.</td></tr>
     </table>
 
     <h4>The steps</h4>
@@ -388,6 +388,7 @@
         <tr><td>Calling interview</td><td>The interview is active (below), <code>individualName</code> isn't blank, and <code>interview.scheduledDate</code> is empty.</td><td><code>individualName</code></td><td>"Call: [callingTitle]", or the kind's label for other kinds</td></tr>
         <tr><td>Calling release</td><td><code>release.previousHolder</code> isn't blank, <code>release.released</code> is <code>false</code>, <code>release.scheduledDate</code> is empty, and <code>status</code> is none of <code>awaiting_leadership_approval</code>, <code>awaiting_government_certifications</code>, <code>awaiting_bishop_approval</code>, <code>awaiting_high_council_approval</code>.</td><td><code>release.previousHolder</code></td><td>"Release: [callingTitle]"</td></tr>
     </table>
+    <p><strong>A release is "on the Schedule"</strong> (booked or not) when <code>release.previousHolder</code> isn't blank, <code>release.released</code> is <code>false</code>, the release step is required, and <code>status</code> is none of the four approval statuses above. It is <em>listed in Needs scheduling</em> only when, in addition, <code>release.scheduledDate</code> is empty. Use "on the Schedule" for missed appointments (5.3) and for anyone's next appointment.</p>
     <p><strong>When a calling's interview is active:</strong></p>
     <ul>
         <li><strong>Calling kind:</strong> <code>status</code> is exactly <code>"awaiting_interview"</code>. That means every required step before it is done, including the approvals (ward: leadership approval and government certifications; stake: also bishop approval and high council approval), so the approval gate decides when a calling interview first appears. If the unit has switched the interview step off (<code>workflowRequirements.interview</code> is <code>false</code>), a calling never reaches that status and its interview is never listed.</li>
@@ -425,7 +426,7 @@
     <ul>
         <li>a one-time interview with <code>status</code> <code>"scheduled"</code>;</li>
         <li>a recurring interview's pending slot, when the interview is visible (5.2);</li>
-        <li>a calling's interview while it is active, and its release while it would be listed (5.1).</li>
+        <li>a calling's interview while it is active, and its release while it is on the Schedule (5.1, booked or not).</li>
     </ul>
     <p>Events are never missed. Missed is not the same as past due: past due is about the due month; missed is about a booked day that went by. A missed appointment is fixed by booking it again or marking it complete.</p>
     <p><strong>Auto-complete.</strong> When <code>config.autoCompleteInterviews</code> is <code>true</code>, the app completes one-time and recurring interviews (never calling interviews or releases, never events) whose appointment has ended, the next time a leader's app refreshes the Schedule. "Ended" means the start time plus the length (<code>0</code> means the unit default) has passed, in building time; with no time, the end of that day. It only does this when the appointment ended after <code>config.autoCompleteInterviewsSince</code>, and never for one with <code>autoCompleteUndone: true</code>. Until a phone does it, the file still shows the appointment as not completed. So when the setting is on and those conditions hold, say the appointment is about to be auto-completed rather than calling it missed.</p>
@@ -437,15 +438,15 @@
         <tr><th>Source</th><th>Counts when</th><th>Who did it</th></tr>
         <tr><td>One-time interview</td><td><code>status</code> is <code>"completed"</code> and any of these dates counts: <code>scheduledDate</code>, <code>completedDate</code>, or <code>autoCompletedDate</code> when <code>autoCompleted</code> is <code>true</code></td><td><code>completedByRole</code>, else <code>assignee</code></td></tr>
         <tr><td>Recurring interview</td><td>Its most recently completed slot (newest <code>completedDate</code>; the higher <code>slotIndex</code> breaks a tie) counts by <code>autoCompletedDate</code> when <code>autoCompleted</code> is <code>true</code>, otherwise by <code>completedDate</code>. Only that one slot per interview.</td><td>That slot's <code>assignedTo</code></td></tr>
-        <tr><td>Calling interview</td><td><code>interview.accepted</code> is <code>true</code> (accepted) or <code>false</code> (declined, shown with a red cross), <code>interview.completedDate</code> counts, and the interview is no longer active (5.1)</td><td><code>interview.completedByRole</code>, else <code>interview.assignee</code></td></tr>
-        <tr><td>Calling release</td><td><code>release.released</code> is <code>true</code> and <code>release.releasedDate</code> counts</td><td><code>release.completedByRole</code>, else <code>release.assignee</code></td></tr>
+        <tr><td>Calling interview</td><td><code>interview.accepted</code> is <code>true</code> (accepted) or <code>false</code> (declined, shown with a red cross), <code>interview.completedDate</code> counts, and the interview is no longer active (5.1)</td><td><code>interview.completedByRole</code> as a leader (<code>bishopOrPresident</code> means <code>president</code>), else <code>interview.assignee</code> (also when it names a secretary or clerk)</td></tr>
+        <tr><td>Calling release</td><td><code>release.released</code> is <code>true</code> and <code>release.releasedDate</code> counts</td><td><code>release.completedByRole</code> as a leader (<code>bishopOrPresident</code> means <code>president</code>), else <code>release.assignee</code> (also when it names a secretary or clerk)</td></tr>
     </table>
     <p><strong>Auto-completed</strong> (<code>autoCompleted: true</code>) means the app completed it because its appointment ended, and nobody confirmed it happened. The app says so on the row and offers Undo. Report these as auto-completed, not as confirmed.</p>
     <p>Other calling steps (approvals, sustaining, setting apart, LCR) aren't in this band; if the leader asks what got done this week, you can add them from their dates (<a href="#callings">3.6</a>), saying they come from the calling records.</p>
 
     <h3 id="calling-step">5.5 A calling's current step</h3>
     <p class="app">(app: <code>deriveStatus</code>, <code>isPhaseRequired</code>, <code>isPhaseCompleted</code>, <code>isPhaseUnlockable</code>, <code>approvalsComplete</code>, <code>services/callings/statusEngine.ts</code>)</p>
-    <p>The stored <code>status</code> is the app's answer: the app works it out again every time the item is saved, and shows the stored value. Use it. These rules explain it and tell you what comes next.</p>
+    <p>The stored <code>status</code> is the app's answer: the app works it out again whenever one of the item's steps changes, and shows the stored value. Use it. These rules explain it and tell you what comes next.</p>
     <ol>
         <li><strong>Declined first.</strong> For the calling kind only: if <code>interview.accepted</code> is <code>false</code>, the status is <code>declined</code>, whatever else is done.</li>
         <li><strong>Walk the kind's steps in order</strong> (<a href="#callings">3.6</a>). Skip a step that is done. Skip a step that isn't required. The first step that is required and not done is the current one (<code>awaiting_</code> plus the step).</li>
@@ -472,10 +473,10 @@
     <ul>
         <li>Take <code>middleItems</code> in the order they appear in the file. The app keeps that list sorted by <code>order</code> and renumbers <code>order</code> 1, 2, 3 and so on after every move, so it is the same as ranking by <code>order</code>. Never use the <code>order</code> number itself as the position; after some edits it can skip numbers.</li>
         <li>The app labels an empty speaker slot "Speaker 2" and so on, counting <strong>speakers only</strong>. That is a different count from a position. In links and in your answers, use positions.</li>
-        <li><strong>A declined speaker keeps their position</strong> (the item is still in the list) but is not speaking: the printed agenda leaves a blank write-in line there, and the app treats the slot as still to fill. The same goes for a declined prayer: that prayer has nobody yet.</li>
+        <li><strong>A declined speaker keeps their position</strong> (the item is still in the list) but is not speaking: the printed agenda leaves a blank write-in line there. A declined speaker's slot is <strong>not</strong> empty to the links: a <code>meeting/speaker</code> link at that position inserts the new speaker there (pushing the declined one down) and its confirm sheet offers <strong>Replace</strong>, which takes the declined speaker off the meeting. A declined prayer has nobody giving it yet.</li>
         <li>A pending speaker (<code>confirmationStatus</code> <code>"pending"</code>) has been asked but hasn't said yes.</li>
     </ul>
-    <p>Example: <code>middleItems</code> holds a speaker (Tomas Reyes, accepted), a speaker (Ana Lucero, declined), an intermediate hymn, and an empty speaker slot. Tomas is position 1; position 2 is Ana's slot, which needs a new speaker; the hymn is position 3; position 4 is the empty slot, which the app calls "Speaker 3".</p>
+    <p>Example: <code>middleItems</code> holds a speaker (Tomas Reyes, accepted), a speaker (Ana Lucero, declined), an intermediate hymn, and an empty speaker slot. Tomas is position 1; position 2 is Ana's (declined, so someone new is needed: a <code>meeting/speaker</code> link at position 2 offers to Replace her); the hymn is position 3; position 4 is the empty slot, which the app calls "Speaker 3".</p>
 
     <!-- ============================================================ -->
     <h2 id="time">6. Time</h2>
@@ -509,8 +510,10 @@
         <li>change Settings (interview times, time zone, message templates, step switches, templates);</li>
         <li>sign in, link a Google Drive folder, or import the member list;</li>
         <li>generate the stake Releases and Sustainings report;</li>
-        <li>remove or archive a speaker, or delete a meeting;</li>
-        <li>change who an item is for (the person's name).</li>
+        <li>delete or archive a speaker (a <code>meeting/speaker</code> link's Replace is the way to swap one), or delete a meeting;</li>
+        <li>send a text or email (the <code>ask</code> and <code>reminder</code> links only open the app's message sheet);</li>
+        <li>change a recurring interview's type, cadence or rotation;</li>
+        <li>change who an item is for (the person's name); the one exception is a calling's previous holder, which <code>edit</code> can change with <code>releasing</code>.</li>
     </ul>
     <p>Events can't be marked complete or cleared, and a recurring interview can't be completed by a link without its due month. For any of these, tell the leader where to do it in the app instead of inventing a link. A link never saves by itself.</p>
 
@@ -579,7 +582,7 @@
         <tr><td>Who needs scheduling?</td><td>All four sources of <a href="#needs-scheduling">5.1</a>, from live records in <code>interviews.json</code> and <code>callings.json</code>. Say who has been asked (and when) and who hasn't, and offer <code>ask</code> links for those not asked.</td></tr>
         <tr><td>Whose calling interview needs scheduling?</td><td>The calling interview row of 5.1. The approvals decide when it appears: ward and stake differ (<a href="#calling-step">5.5</a>).</td></tr>
         <tr><td>Is there a release waiting to be scheduled?</td><td>The release row of 5.1, including the early-release rule: a release done in person early is not waiting.</td></tr>
-        <tr><td>Which recurring interviews are due this month?</td><td>Pending slots whose <code>dueDate</code> is this month (<a href="#due-month">5.2</a>). Ones due in a later month are hidden in the app; past-due ones are a separate group.</td></tr>
+        <tr><td>Which recurring interviews are due this month?</td><td>Pending slots whose <code>dueDate</code> is this month (<a href="#due-month">5.2</a>). Ones due in a later month are hidden in the app. Past-due ones that aren't booked are listed first in Needs scheduling (the "Past due" label itself shows only on the interview's own page).</td></tr>
         <tr><td>Which interviews are past due?</td><td>Pending slots whose due month has passed (5.2). Booked ones show as "Scheduled (past due)": booking doesn't clear past due.</td></tr>
         <tr><td>Did anyone miss an appointment?</td><td><a href="#missed">5.3</a>, computed from the dates. Mention auto-complete when it's on.</td></tr>
         <tr><td>What step is each calling waiting on?</td><td>Each live item's <code>status</code> in <code>callings.json</code> (<a href="#callings">3.6</a>), explained with 5.5: the step order, the unit's switches, the per-calling exemptions, and the other kinds' fixed steps.</td></tr>
@@ -587,7 +590,7 @@
         <tr><td>What was completed this week?</td><td><a href="#recent">5.4</a>: the 7-day window, and which completions were auto-completed.</td></tr>
         <tr><td>Who is speaking Sunday, and in what order?</td><td>The meeting in <code>programs.json</code> with that <code>meetingDate</code> (ask which if several share it). List <code>middleItems</code> by position (<a href="#positions">5.6</a>); a declined speaker's slot is unfilled; mention empty slots and the prayers.</td></tr>
         <tr><td>Is anything deleted still showing up?</td><td>It shouldn't be: skip every record with <code>deletedAt</code> set (<a href="#skip">section 4</a>), and never list the same <code>id</code> twice.</td></tr>
-        <tr><td>What time is the bishop's next appointment?</td><td>The earliest booked, not-completed appointment that hasn't started yet (compare with the time now at the building) whose leader counts for <code>president</code> (<a href="#leaders">3.2</a>): one-time interviews, pending recurring slots, active calling interviews and listed releases, and events. Give the time as stored, in building time (<a href="#time">section 6</a>).</td></tr>
+        <tr><td>What time is the bishop's next appointment?</td><td>The earliest booked, not-completed appointment that hasn't started yet (compare with the time now at the building) whose leader counts for <code>president</code> (<a href="#leaders">3.2</a>): one-time interviews, pending recurring slots, active calling interviews and releases on the Schedule (5.1), and events. Give the time as stored, in building time (<a href="#time">section 6</a>).</td></tr>
     </table>
 
     <p class="updated">Leadership Tracker is built by one developer and has no server: the app reads and writes only the leaders' own Google Drive. Questions about this guide: <a href="mailto:hazard007@gmail.com">hazard007@gmail.com</a>. For leaders: <a href="https://leadershiptracker.app/ai/setup">how to connect an AI assistant</a>.</p>
