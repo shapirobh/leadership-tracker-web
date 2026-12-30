@@ -153,13 +153,14 @@
 <pre><code>{
   "about": "...",
   "schemaVersion": 1,
-  "members": [ { "name": "Rosa Maria Delgado", "phone": "...", "email": "...", "age": 34 } ],
+  "members": [ { "name": "Rosa Maria Delgado", "phone": "...", "email": "...", "age": 34, "unit": "Riverside 3rd Ward" } ],
   "names": [ "Rosa Maria Delgado", ... ],
   "hasContacts": true,
   "importedDate": "2026-11-02T21:40:11.003Z",
   "importedBy": "...",
   "importedByEmail": "..."
 }</code></pre>
+    <p><code>unit</code> is a stake member's ward or branch, present only when the stake imported its list with that column. Two members can share a name: each is a separate entry in <code>members</code> (with its own phone, email, age and unit), while <code>names</code> lists each name once. When a name matches more than one member, say so and use the unit or age to tell them apart; never merge their details.</p>
     <ul>
         <li><code>name</code> is "First [Middle] Last". Two members can share a name; they are separate entries.</li>
         <li><code>phone</code> and <code>email</code> are present only when the imported report had contact columns (<code>hasContacts</code>). <code>age</code> is present only when it had an Age column: whole years, and <code>0</code> means under one year old.</li>
