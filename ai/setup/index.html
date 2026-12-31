@@ -106,13 +106,24 @@
     <ol>
         <li>In Leadership Tracker, open <strong>Settings</strong>, then <strong>AI Assistant</strong>. (On your phone, <a href="https://leadershiptracker.app/open/ai-setup">this link</a> opens that screen in the app.)</li>
         <li>Tap <strong>Copy setup message</strong>.</li>
-        <li>Open your AI, start a normal chat, paste the message and send it.</li>
+        <li>Give the message to your AI. For Gemini, <a href="#gemini-instruction">save it as an instruction</a> (recommended). For ChatGPT or Claude, start a normal chat, paste the message and send it.</li>
     </ol>
     <p>The message looks like this, with your unit's folder link filled in. It contains no member names.</p>
     <blockquote>Please remember this: I use an app called Leadership Tracker. Its data files are in this Google Drive folder: <em>[your unit's folder link]</em> The guide that explains the files and the app's links is at https://leadershiptracker.app/ai. When I ask about Leadership Tracker, or about its appointments, scheduling or meetings, read those files using the guide, and give me links from the guide to make changes.</blockquote>
     <p>If your unit uses Leadership Tracker on one phone only (device-only mode), its data isn't in Drive, so an AI can't read it. Links still work: use <strong>Copy for AI</strong> on the Schedule's Needs scheduling list, on Messages' Ask to schedule view, or on a meeting, and paste the text into your AI. Settings &rarr; AI Assistant explains this in that mode.</p>
     <p><strong>If your AI says it can't remember religious information:</strong> the message in version 0.2.24 of the app mentions your ward or stake, and Gemini may refuse to save that. Copy the message above instead, and replace the part in brackets with the folder link from the app's message.</p>
-    <p>If your AI doesn't remember the message in a later chat, paste it again at the start of that chat.</p>
+
+    <h3 id="gemini-instruction">Gemini: save it as an instruction (recommended)</h3>
+    <p>Gemini then uses it in every chat, so you don't have to paste it again.</p>
+    <ol>
+        <li>In the Gemini app, tap <em>Menu</em>, then your profile picture (or initial). On the web, open <em>Menu</em>, then <em>Settings</em>.</li>
+        <li>Open <em>Personal Intelligence</em>, then <em>Instructions for Gemini</em>, and make sure it's turned on.</li>
+        <li>Tap <em>+ Add</em>, paste the message, and tap <em>Submit</em>.</li>
+    </ol>
+    <p>Google keeps an instruction for up to 18 months. If Gemini stops using it, add it again. If you can't find this menu, paste the message into a normal chat instead.</p>
+
+    <h3>If your AI doesn't remember the message</h3>
+    <p>Paste it again at the start of the chat.</p>
 
     <h2 id="check">Check it</h2>
     <p>Ask your AI: <strong>"Who needs scheduling in Leadership Tracker?"</strong></p>
@@ -132,7 +143,7 @@
 
     <h2 id="disconnect">Turning it off</h2>
     <ul>
-        <li><strong>Gemini:</strong> turn off <em>Google Workspace</em> under <em>Connected Apps</em>.</li>
+        <li><strong>Gemini:</strong> turn off <em>Google Workspace</em> under <em>Connected Apps</em>. If you saved the message as an instruction, delete it under <em>Personal Intelligence</em>, <em>Instructions for Gemini</em>.</li>
         <li><strong>ChatGPT:</strong> disconnect Google Drive in <em>Settings</em>, under <em>Plugins</em> (or <em>Apps</em>).</li>
         <li><strong>Claude:</strong> open your connectors, select <em>Google Drive</em>, then <em>Disconnect</em>.</li>
         <li>ChatGPT's or Claude's access can also be removed in your Google Account, from its list of third-party connections.</li>
